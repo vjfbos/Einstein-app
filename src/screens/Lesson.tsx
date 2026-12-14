@@ -4,7 +4,11 @@ import { Bee } from '../components/art/Bee';
 import { Flower } from '../components/art/Flower';
 import { ArrayModel } from '../components/ArrayModel';
 import { ZoemSays } from '../components/ZoemSays';
-import { ItemPlayer, type ProblemResult } from '../components/ItemPlayer';
+import { ExplainModel, ItemPlayer, problemSize, type ProblemResult } from '../components/ItemPlayer';
+import { ModelView } from '../components/ModelView';
+import { ProblemView } from '../components/ProblemView';
+import type { Problem } from '../curriculum/types';
+import { createRng } from '../lib/rng';
 import { buildProblem } from '../curriculum/generators/tables';
 import { useTheme } from '../hooks';
 import { sfx } from '../audio/sound';
@@ -17,8 +21,130 @@ interface Props {
 
 type Step = 'concreet' | 'schematisch' | 'abstract';
 
-/** Uitleg van een tafelbouwsteen: concreet → schematisch → abstract. */
-export function Lesson({ block, onDone, onActivity }: Props) {
+/** Uitleg van een bouwsteen: concreet → schematisch → abstract. */
+export function Lesson(props: Props) {
+  return props.block.lesson ? <TableLesson {...props} /> : <ConceptLesson {...props} />;
+}
+
+function StepBar({ step, labels }: { step: Step; labels: [string, string, string] }) {
+  return (
+    <ol className="lesson-steps" aria-label="Stappen">
+      {(['concreet', 'schematisch', 'abstract'] as Step[]).map((s, i) => (
+        <li key={s} className={s === step ? 'is-active' : ''}>
+          <span>{i + 1}</span> {labels[i]}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Voorbeeldsommen voor de uitleg: makkelijk (niveau 1), met een model of plaatje. */
+export function exampleProblems(block: Block, n: number, seed = Date.now()): Problem[] {
+  const rng = createRng(seed);
+  const seen = new Set<string>();
+  const out: Problem[] = [];
+  for (let i = 0; out.length < n && i < 40; i++) {
+    const p = block.generator!({ level: i < 20 ? 1 : 2, rng, seen });
+    if (seen.has(p.key)) continue;
+    seen.add(p.key);
+    out.push(p);
+  }
+  return out;
+}
+
+/** Algemene uitleg: Zoem vertelt het idee, dan een voorbeeld stap voor stap, dan drie controlevragen. */
+function ConceptLesson({ block, onDone, onActivity }: Props) {
+  const [step, setStep] = useState<Step>('concreet');
+  const examples = useMemo(() => {
+    const ex = exampleProblems(block, 6);
+    // Bij voorkeur een voorbeeld met een model om te laten zien
+    const withModel = ex.find((p) => p.model || p.figure) ?? ex[0];
+    const rest = ex.filter((p) => p !== withModel);
+    return { show: withModel, walk: rest.find((p) => p.steps.length >= 2) ?? rest[0], check: rest.filter((p) => p !== rest.find((q) => q.steps.length >= 2)).slice(0, 3) };
+  }, [block]);
+  const teach = block.teach ?? { intro: block.name, tip: '' };
+  return (
+    <div className="lesson">
+      <StepBar step={step} labels={['Idee', 'Voorbeeld', 'Zelf doen']} />
+      {step === 'concreet' && (
+        <div className="lesson-panel">
+          <ZoemSays mood="nieuwsgierig">{teach.intro}</ZoemSays>
+          <div className="model-stage">
+            <p className="model-caption">Bijvoorbeeld</p>
+            {examples.show.prompt && <p className="item-prompt">{examples.show.prompt}</p>}
+            {examples.show.figure && <ModelView model={examples.show.figure} size="vraag" />}
+            <ProblemView tokens={examples.show.tokens} input={examples.show.answer} kind={examples.show.kind} unit={examples.show.unit} state="good" size="m" />
+            {!examples.show.figure && examples.show.model && <ModelView model={examples.show.model} size="vraag" />}
+          </div>
+          <div className="lesson-actions">
+            <button type="button" className="btn btn-primary" onClick={() => { onActivity(); setStep('schematisch'); }}>Laat een voorbeeld zien</button>
+          </div>
+        </div>
+      )}
+      {step === 'schematisch' && <WalkThrough problem={examples.walk} tip={teach.tip} onActivity={onActivity} onNext={() => { onActivity(); setStep('abstract'); }} />}
+      {step === 'abstract' && <Checks problems={examples.check} onDone={onDone} onActivity={onActivity} />}
+    </div>
+  );
+}
+
+/** Een voorbeeld: tik steeds op "Volgende stap" tot het antwoord er staat. */
+function WalkThrough({ problem, tip, onNext, onActivity }: { problem: Problem; tip: string; onNext(): void; onActivity(): void }) {
+  const [shown, setShown] = useState(0);
+  const done = shown >= problem.steps.length;
+  return (
+    <div className="lesson-panel">
+      <ZoemSays mood="denkend">{shown === 0 ? `${tip} Kijk maar mee.` : done ? 'Zo doe je het. Nu jij.' : 'En dan…'}</ZoemSays>
+      <div className="walk">
+        <div className="walk-problem">
+          {problem.prompt && <p className="item-prompt">{problem.prompt}</p>}
+          {problem.figure && <ModelView model={problem.figure} size="vraag" />}
+          <ProblemView tokens={problem.tokens} input={done ? problem.answer : ''} kind={problem.kind} unit={problem.unit} state={done ? 'good' : 'idle'} size={problemSize(problem) === 'xl' ? 'l' : problemSize(problem)} />
+        </div>
+        <div className="walk-side">
+          <ol className="walk-steps">
+            {problem.steps.slice(0, shown).map((s, i) => <li key={i}>{s}</li>)}
+          </ol>
+          {problem.model && shown > 0 && (
+            <div className="model-card"><ExplainModel problem={problem} /></div>
+          )}
+        </div>
+      </div>
+      <div className="lesson-actions">
+        {!done ? (
+          <button type="button" className="btn btn-primary" onClick={() => { onActivity(); sfx.plop(); setShown(shown + 1); }}>{shown === 0 ? 'Eerste stap' : 'Volgende stap'}</button>
+        ) : (
+          <button type="button" className="btn btn-primary" onClick={onNext}>Nu zelf</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Checks({ problems, onDone, onActivity }: { problems: Problem[]; onDone(r: ProblemResult[]): void; onActivity(): void }) {
+  const [i, setI] = useState(0);
+  const [results, setResults] = useState<ProblemResult[]>([]);
+  const p = problems[i];
+  return (
+    <div className="lesson-panel">
+      <p className="lesson-count">Controlevraag {i + 1} van {problems.length}</p>
+      <ItemPlayer
+        key={p.key}
+        problem={p}
+        mode={p.kind === 'choice' ? 'kiezen' : 'toetsen'}
+        guided
+        onActivity={onActivity}
+        onDone={(r) => {
+          const next = [...results, r];
+          setResults(next);
+          if (i + 1 < problems.length) setI(i + 1);
+          else onDone(next);
+        }}
+      />
+    </div>
+  );
+}
+
+function TableLesson({ block, onDone, onActivity }: Props) {
   const [step, setStep] = useState<Step>('concreet');
   const spec = block.lesson!;
   const table = spec.focus[spec.focus.length > 1 ? 1 : 0];

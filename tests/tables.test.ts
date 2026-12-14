@@ -17,34 +17,36 @@ describe('tafelgenerators', () => {
         const rng = createRng(1234 + level);
         for (let i = 0; i < 1000; i++) {
           const p = gen({ level, rng });
+          const a = p.a!;
+          const b = p.b!;
           // Antwoord onafhankelijk nagerekend
           if (p.form === 'product') {
-            expect(p.answer).toBe(p.a * p.b);
-            expect(p.text).toBe(`${p.a} × ${p.b} = ?`);
+            expect(Number(p.answer)).toBe(a * b);
+            expect(p.text).toBe(`${a} × ${b} = ?`);
           } else {
-            expect(p.a * p.answer).toBe(Number(p.text.split('= ')[1]));
-            expect(p.a).toBeGreaterThan(1);
-            expect(p.answer).toBeGreaterThan(1);
+            expect(a * Number(p.answer)).toBe(Number(p.text.split('= ')[1]));
+            expect(a).toBeGreaterThan(1);
+            expect(Number(p.answer)).toBeGreaterThan(1);
           }
           // De geoefende tafel zit erin, en de andere factor is 1..10
-          expect(TABLES[id].includes(p.a) || TABLES[id].includes(p.b)).toBe(true);
-          for (const f of [p.a, p.b]) {
+          expect(TABLES[id].includes(a) || TABLES[id].includes(b)).toBe(true);
+          for (const f of [a, b]) {
             expect(Number.isInteger(f)).toBe(true);
             expect(f).toBeGreaterThanOrEqual(1);
             expect(f).toBeLessThanOrEqual(10);
           }
           if (level === 1) {
             expect(p.form).toBe('product');
-            expect(p.a).toBeLessThanOrEqual(5);
+            expect(a).toBeLessThanOrEqual(5);
           }
           if (level <= 2) expect(p.form).toBe('product');
           // Afleiders: positief, uniek en nooit het antwoord
           expect(p.distractors.length).toBeGreaterThanOrEqual(3);
           expect(p.distractors).not.toContain(p.answer);
           expect(new Set(p.distractors).size).toBe(p.distractors.length);
-          for (const d of p.distractors) expect(d).toBeGreaterThan(0);
-          expect(p.key).toBe(`${p.form === 'product' ? 'p' : 'm'}:${p.a}x${p.b}`);
-          expect(p.tags).toContain(`feit:${factKey(p.a, p.b)}`);
+          for (const d of p.distractors) expect(Number(d)).toBeGreaterThan(0);
+          expect(p.key).toBe(`${p.form === 'product' ? 'p' : 'm'}:${a}x${b}`);
+          expect(p.tags).toContain(`feit:${factKey(a, b)}`);
           expect(p.hint.length).toBeGreaterThan(10);
         }
       });
@@ -69,7 +71,7 @@ describe('tafelgenerators', () => {
     let hits = 0;
     for (let i = 0; i < 2000; i++) {
       const p = BLOCK_BY_ID.T3.generator!({ level: 2, rng, factWeight: (f) => (f === '7x8' ? 10 : 1) });
-      if (factKey(p.a, p.b) === '7x8') hits++;
+      if (factKey(p.a!, p.b!) === '7x8') hits++;
     }
     // Zonder gewicht ±1/40 van de opgaven, met gewicht duidelijk meer
     expect(hits / 2000).toBeGreaterThan(0.1);
@@ -123,7 +125,7 @@ describe('geen dubbele opgaven binnen een sessie', () => {
     d.seen.add(p.key);
     const v = d.variantOf(p)!;
     expect(v.key).not.toBe(p.key);
-    expect(factKey(v.a, v.b)).toBe('7x8');
+    expect(factKey(v.a!, v.b!)).toBe('7x8');
   });
 });
 

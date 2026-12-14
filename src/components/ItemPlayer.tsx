@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Problem } from '../curriculum/types';
+import { display, extraKey, isCorrect, maxLen } from '../curriculum/answers';
 import { sfx } from '../audio/sound';
 import { Keypad } from './Keypad';
 import { ProblemView } from './ProblemView';
 import { ArrayModel } from './ArrayModel';
+import { ModelView } from './ModelView';
 import { ZoemSays } from './ZoemSays';
 import { Smiley } from './art/Misc';
 import { EXPLAIN_INTRO, PRAISE, PRAISE_AFTER_EFFORT, RETRY_INTRO, TRY_AGAIN, pick } from './texts';
 
 export interface ProblemResult {
   problem: Problem;
-  given: number;
+  given: string;
   correct: boolean;
   tries: number;
   hintUsed: boolean;
@@ -28,6 +30,33 @@ interface Props {
 
 type Phase = 'answer' | 'hint' | 'explain' | 'good';
 
+/** Hoe groot de som kan: kort = heel groot, met plaatje of lange tekst kleiner. */
+/** Alleen voor de rooktest: met localStorage 'rekenbij-test' staat het antwoord in de DOM. */
+const TEST_HOOK = typeof localStorage !== 'undefined' && localStorage.getItem('rekenbij-test') === '1';
+
+export function problemSize(p: Problem): 'xl' | 'l' | 'm' {
+  const len = p.tokens.reduce((s, t) => s + (t.t === 'num' || t.t === 'op' || t.t === 'text' ? String(t.v).length + 1 : t.t === 'frac' ? 3 : 4), 0);
+  if (p.figure || len > 22) return 'm';
+  if (p.prompt || len > 13) return 'l';
+  return 'xl';
+}
+
+/** Model bij de uitleg: het tafelmodel met splitsing, of een ander model. */
+export function ExplainModel({ problem, labels = true, small = false }: { problem: Problem; labels?: boolean; small?: boolean }) {
+  const m = problem.model;
+  if (!m) return null;
+  if (m.type === 'array') return <ArrayModel rows={m.rows} cols={m.cols} split={m.split} labels={labels} cell={small ? 14 : m.rows * m.cols > 60 ? 24 : 30} />;
+  return <ModelView model={m} />;
+}
+
+/** De keuzes bij kiezen: vaste knoppen, of het antwoord met drie afleiders in een vaste maar wisselende volgorde. */
+export function choicesFor(problem: Problem): string[] {
+  if (problem.kind === 'choice') return problem.choices ?? [problem.answer];
+  const all = [problem.answer, ...problem.distractors.slice(0, 3)];
+  const h = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) % 9973, problem.key.length);
+  return all.map((v, i) => ({ v, k: (h(v) * 7919 + i * 31) % 97 })).sort((a, b) => a.k - b.k).map((x) => x.v);
+}
+
 /**
  * Eén som. Fout = eerst een hint, daarna een visuele uitleg van de denkstap.
  * Nooit een rood kruis: het vak kleurt zacht abrikoos en Zoem helpt.
@@ -37,17 +66,14 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
   const [phase, setPhase] = useState<Phase>('answer');
   const [hintUsed, setHintUsed] = useState(false);
   const [message, setMessage] = useState<string | null>(retry ? RETRY_INTRO : null);
-  const [faded, setFaded] = useState<number[]>([]);
-  const first = useRef<{ given: number; ms: number } | null>(null);
+  const [faded, setFaded] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string>('');
+  const first = useRef<{ given: string; ms: number } | null>(null);
   const tries = useRef(0);
   const start = useRef(performance.now());
+  const choosing = mode === 'kiezen' || problem.kind === 'choice';
 
-  const choices = useMemo(() => {
-    const ds = problem.distractors.slice(0, 3);
-    const all = [problem.answer, ...ds];
-    // vaste maar wisselende volgorde
-    return all.map((v, i) => ({ v, k: (v * 7919 + i * 31 + problem.key.length) % 97 })).sort((a, b) => a.k - b.k).map((x) => x.v);
-  }, [problem]);
+  const choices = useMemo(() => choicesFor(problem), [problem]);
 
   useEffect(() => {
     if (phase !== 'good') return;
@@ -58,25 +84,26 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
     return () => clearTimeout(t);
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const submit = (value: number) => {
+  const submit = (value: string) => {
     onActivity?.();
     tries.current++;
     if (!first.current) first.current = { given: value, ms: Math.round(performance.now() - start.current) };
-    if (value === problem.answer) {
+    if (isCorrect(problem, value)) {
       sfx.good();
+      setPicked(value);
       setMessage(tries.current === 1 && !hintUsed ? pick(PRAISE) : pick(PRAISE_AFTER_EFFORT));
       setPhase('good');
       return;
     }
     sfx.tryAgain();
     setInput('');
-    if (mode === 'kiezen') setFaded((f) => [...f, value]);
+    if (choosing) setFaded((f) => [...f, value]);
     if (phase === 'answer') {
       setHintUsed(true);
       setMessage(`${pick(TRY_AGAIN)} ${problem.hint}`);
       setPhase('hint');
     } else {
-      setMessage(`${pick(EXPLAIN_INTRO)} ${problem.steps.join(' → ')}. Vul nu zelf het antwoord in.`);
+      setMessage(`${pick(EXPLAIN_INTRO)} ${problem.steps.join(' → ')}. ${choosing ? 'Kies nu zelf.' : 'Vul nu zelf het antwoord in.'}`);
       setPhase('explain');
     }
   };
@@ -88,13 +115,21 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
   };
 
   const boxState = phase === 'good' ? 'good' : phase === 'answer' ? 'idle' : phase === 'explain' ? 'explain' : 'retry';
-  const showModel = phase === 'explain' || (guided && phase !== 'good');
-  const model = problem.model.type === 'array' ? problem.model : null;
+  const showModel = (phase === 'explain' || (guided && phase !== 'good')) && !!problem.model;
+  const shown = choosing ? (phase === 'good' ? picked || problem.answer : '') : phase === 'good' && !input ? problem.answer : input;
+  const size = problemSize(problem);
+  const longChoices = choices.some((c) => c.length > 5);
 
   return (
-    <div className={`item item-${phase}`}>
+    <div className={`item item-${phase} ${problem.figure ? 'item-has-figure' : ''}`} data-test-answer={TEST_HOOK ? problem.answer : undefined}>
       <div className="item-top">
-        <ProblemView tokens={problem.tokens} input={mode === 'toetsen' ? input : phase === 'good' ? String(problem.answer) : ''} state={boxState} />
+        {problem.prompt && <p className="item-prompt">{problem.prompt}</p>}
+        {problem.figure && (
+          <div className="item-figure">
+            <ModelView model={problem.figure} size="vraag" />
+          </div>
+        )}
+        <ProblemView tokens={problem.tokens} input={shown} kind={problem.kind} unit={problem.unit} state={boxState} size={size} />
         {phase === 'good' && (
           <div className="good-burst" aria-hidden>
             <Smiley size={52} />
@@ -110,30 +145,57 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
         ) : (
           <div className="help-spacer" />
         )}
-        {showModel && model && (
+        {showModel && (
           <div className="model-card">
-            <ArrayModel rows={model.rows} cols={model.cols} split={phase === 'explain' || guided ? model.split : undefined} labels={phase === 'explain'} cell={model.rows * model.cols > 60 ? 24 : 30} />
+            {problem.model?.type === 'array' ? (
+              <ArrayModel rows={problem.model.rows} cols={problem.model.cols} split={phase === 'explain' || guided ? problem.model.split : undefined} labels={phase === 'explain'} cell={problem.model.rows * problem.model.cols > 60 ? 24 : 30} />
+            ) : (
+              <ExplainModel problem={problem} />
+            )}
           </div>
         )}
       </div>
 
       <div className="item-input">
-        {mode === 'toetsen' ? (
-          <Keypad value={input} onChange={(v) => { onActivity?.(); setInput(v); }} onSubmit={() => submit(Number(input))} disabled={phase === 'good'} />
+        {!choosing ? (
+          <Keypad
+            value={input}
+            onChange={(v) => { onActivity?.(); setInput(v); }}
+            onSubmit={() => submit(input)}
+            disabled={phase === 'good'}
+            maxLength={maxLen(problem)}
+            extra={extraKey(problem.kind)}
+          />
+        ) : problem.kind === 'choice' && choices.every((c) => c.length <= 2) ? (
+          <div className="sign-choices" role="group" aria-label="Kies het goede teken">
+            {choices.map((c) => (
+              <button
+                key={c}
+                type="button"
+                data-value={c}
+                className={`sign-btn ${faded.includes(c) ? 'hex-faded' : ''} ${phase === 'explain' && c === problem.answer ? 'hex-reveal' : ''} ${phase === 'good' && c === problem.answer ? 'hex-good' : ''}`}
+                disabled={faded.includes(c) || phase === 'good'}
+                onClick={() => submit(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
         ) : (
-          <div className="honeycomb" role="group" aria-label="Kies het goede antwoord">
+          <div className={`honeycomb ${longChoices ? 'honeycomb-long' : ''}`} role="group" aria-label="Kies het goede antwoord">
             {choices.map((c) => {
               const isFaded = faded.includes(c);
-              const reveal = phase === 'explain' && c === problem.answer;
+              const reveal = phase === 'explain' && isCorrect(problem, c);
               return (
                 <button
                   key={c}
                   type="button"
-                  className={`hex-btn ${isFaded ? 'hex-faded' : ''} ${reveal ? 'hex-reveal' : ''} ${phase === 'good' && c === problem.answer ? 'hex-good' : ''}`}
+                  data-value={c}
+                  className={`hex-btn ${isFaded ? 'hex-faded' : ''} ${reveal ? 'hex-reveal' : ''} ${phase === 'good' && c === picked ? 'hex-good' : ''}`}
                   disabled={isFaded || phase === 'good'}
                   onClick={() => submit(c)}
                 >
-                  <span>{c}</span>
+                  <span>{display(problem.kind, c)}</span>
                 </button>
               );
             })}

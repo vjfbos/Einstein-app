@@ -1,4 +1,7 @@
-# Rekenbij: plan (stap 1, ter goedkeuring)
+# Rekenbij: plan
+
+> Status: alle bouwstenen uit deze curriculumkaart zijn gebouwd (generators in `src/curriculum/generators/`,
+> leervolgorde in `LEARNING_ORDER` in `src/curriculum/blocks.ts`).
 
 Een rekenoefen-app voor Jolie (11 jaar, groep 7) op de iPad. Werktitel: **Rekenbij**. "Bij" is
 tegelijk het bijtje en "erbij", en het past bij de huisstijl.

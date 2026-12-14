@@ -1,4 +1,4 @@
-import { BLOCKS, BLOCK_BY_ID } from '../curriculum/blocks';
+import { BLOCKS, BLOCK_BY_ID, LEARNING_ORDER } from '../curriculum/blocks';
 import type { AppEvent, AttemptEvent } from './events';
 import { DAY, dayKey, daysBetween } from './events';
 
@@ -211,7 +211,8 @@ export function dueBlocks(p: Progress, now: number): string[] {
  * Met focusdomeinen komen nieuwe bouwstenen bij voorkeur uit die domeinen.
  */
 export function currentBlock(p: Progress, focus: string[] = []): string | null {
-  const built = BLOCKS.filter((b) => b.generator);
+  const rank = (id: string) => { const i = LEARNING_ORDER.indexOf(id); return i < 0 ? 999 : i; };
+  const built = BLOCKS.filter((b) => b.generator).sort((a, b) => rank(a.id) - rank(b.id));
   const inFocus = (id: string) => focus.length === 0 || focus.includes(BLOCK_BY_ID[id].domain);
   const running = built.filter((b) => ['begeleid', 'zelfstandig'].includes(p.blocks[b.id]?.phase));
   const runFocus = running.find((b) => inFocus(b.id));

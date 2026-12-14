@@ -227,7 +227,8 @@ function BlocksView() {
           <section key={d.id} className="pp-domain">
             <h3>{d.name}{!built && <span className="soon"> · komt in een volgende versie</span>}</h3>
             {built && (
-              <table className="pp-table">
+              <table className="pp-table pp-blocks">
+                <colgroup><col className="c-name" /><col className="c-phase" /><col className="c-bar" /><col className="c-pct" /><col className="c-lvl" /><col className="c-due" /></colgroup>
                 <thead><tr><th>Bouwsteen</th><th>Fase</th><th>Op weg naar beheersing</th><th>Goed</th><th>Niveau</th><th>Herhaling</th></tr></thead>
                 <tbody>
                   {blocks.map((b) => {
@@ -274,7 +275,7 @@ function PatternsView() {
           ))}
         </ul>
       )}
-      <h3>Lastigste tafelfeiten</h3>
+      <h3>Lastigste keer- en deelfeiten</h3>
       {hard.length === 0 ? (
         <p className="pp-note">Nog te weinig gegevens.</p>
       ) : (
@@ -361,7 +362,7 @@ function SettingsView() {
             );
           })}
         </div>
-        <small>Nieuwe bouwstenen komen dan uit deze onderwerpen. Ontbreekt er voorkennis, dan plant de app die eerst in. De andere onderwerpen komen in de volgende versies.</small>
+        <small>Nieuwe bouwstenen komen dan uit deze onderwerpen. Ontbreekt er voorkennis, dan plant de app die eerst in. Niets aangevinkt? Dan wisselt de app de onderwerpen af.</small>
       </div>
 
       <div className="field">

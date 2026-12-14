@@ -5,7 +5,7 @@ export function factKey(a: number, b: number): string {
   return a <= b ? `${a}x${b}` : `${b}x${a}`;
 }
 
-export function problemKey(form: Problem['form'], a: number, b: number): string {
+export function problemKey(form: 'product' | 'missing', a: number, b: number): string {
   return form === 'product' ? `p:${a}x${b}` : `m:${a}x${b}`;
 }
 
@@ -91,14 +91,15 @@ export function makeTableProblem(cfg: TableConfig, opts: GenerateOptions): Probl
   const maxMult = level === 1 ? 5 : 10;
   const minMult = level === 5 ? 2 : 1;
 
-  type Cand = { a: number; b: number; form: Problem['form'] };
+  type Form = 'product' | 'missing';
+  type Cand = { a: number; b: number; form: Form };
   const cands: Cand[] = [];
   for (const t of cfg.tables) {
     for (let x = minMult; x <= maxMult; x++) {
       if (level === 5 && x === 10) continue;
       const orders: [number, number][] = level >= 3 ? [[x, t], [t, x]] : [[x, t]];
       for (const [a, b] of orders) {
-        const forms: Problem['form'][] = opts.form ? [opts.form] : level >= 3 ? ['product', 'missing'] : ['product'];
+        const forms: Form[] = opts.form ? [opts.form] : level >= 3 ? ['product', 'missing'] : ['product'];
         for (const form of forms) {
           if (form === 'missing' && (a === 1 || b === 1)) continue; // 1 × ? = 7 is geen nette som
           cands.push({ a, b, form });
@@ -124,7 +125,7 @@ export function makeTableProblem(cfg: TableConfig, opts: GenerateOptions): Probl
   return buildProblem(cfg.blockId, level, a, b, form);
 }
 
-export function buildProblem(blockId: string, level: number, a: number, b: number, form: Problem['form']): Problem {
+export function buildProblem(blockId: string, level: number, a: number, b: number, form: 'product' | 'missing'): Problem {
   const p = a * b;
   const s = strategyHint(a, b);
   const fact = factKey(a, b);
@@ -136,12 +137,14 @@ export function buildProblem(blockId: string, level: number, a: number, b: numbe
       level,
       tokens: [{ t: 'num', v: a }, { t: 'op', v: '×' }, { t: 'num', v: b }, { t: 'op', v: '=' }, { t: 'blank' }],
       text: `${a} × ${b} = ?`,
-      answer: p,
+      answer: String(p),
+      kind: 'int',
+      label: `${a} × ${b}`,
       tags: [...new Set(tags)],
       model: { type: 'array', rows: a, cols: b, split: s.split },
       hint: s.hint,
       steps: s.steps,
-      distractors: productDistractors(a, b),
+      distractors: productDistractors(a, b).map(String),
       a,
       b,
       form,
@@ -153,12 +156,14 @@ export function buildProblem(blockId: string, level: number, a: number, b: numbe
     level,
     tokens: [{ t: 'num', v: a }, { t: 'op', v: '×' }, { t: 'blank' }, { t: 'op', v: '=' }, { t: 'num', v: p }],
     text: `${a} × ? = ${p}`,
-    answer: b,
+    answer: String(b),
+    kind: 'int',
+    label: `${a} × … = ${p}`,
     tags: [...new Set(tags)],
     model: { type: 'array', rows: a, cols: b, split: s.split },
     hint: `Hoeveel groepjes van ${a} passen er in ${p}? Tel in sprongen van ${a}: ${a}, ${2 * a}, ${3 * a}…`,
     steps: [`${a} × ${b} = ${p}`, `dus het ontbrekende getal is ${b}`],
-    distractors: missingDistractors(b),
+    distractors: missingDistractors(b).map(String),
     a,
     b,
     form,

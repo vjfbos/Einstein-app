@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Problem } from '../curriculum/types';
 import { Bee } from '../components/art/Bee';
 import { HexCell } from '../components/art/Misc';
-import { ArrayModel } from '../components/ArrayModel';
+import { ExplainModel } from '../components/ItemPlayer';
+import { display } from '../curriculum/answers';
 import { ZoemSays } from '../components/ZoemSays';
 import type { ProblemResult } from '../components/ItemPlayer';
 import { PRAISE, pick } from '../components/texts';
@@ -17,7 +18,7 @@ interface Props {
   onDone(results: ProblemResult[]): void;
   onActivity?(): void;
   /** Extra (foute) bloemen, bijv. bij de koninginnenronde. */
-  extraFlowers?: number[];
+  extraFlowers?: string[];
   queen?: boolean;
   /** Seed voor de volgorde van de bloemen. */
   seed?: number;
@@ -27,7 +28,7 @@ interface Props {
 interface FlowerSpec {
   key: string;
   /** Bijen-modus: de uitkomst. Erbij-modus: index van de som. */
-  value: number;
+  value: string;
   problemIdx: number | null;
 }
 
@@ -74,7 +75,7 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
   const beeValues = useMemo(() => problems.map((p) => p.answer), [problems]);
 
   const flowers: FlowerSpec[] = useMemo(() => {
-    const list: FlowerSpec[] = problems.map((p, i) => ({ key: `f${i}`, value: mode === 'bijen' ? p.answer : i, problemIdx: i }));
+    const list: FlowerSpec[] = problems.map((p, i) => ({ key: `f${i}`, value: mode === 'bijen' ? p.answer : String(i), problemIdx: i }));
     extraFlowers.forEach((v, i) => list.push({ key: `x${i}`, value: v, problemIdx: null }));
     // Volgorde husselen (voorspelbaar per seed), zodat bij 1 niet altijd boven bloem 1 hangt
     let s = seed * 9301 + 49297;
@@ -305,9 +306,9 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
         <ZoemSays mood={message?.mood ?? 'blij'} size={64}>
           {message?.text ?? intro}
         </ZoemSays>
-        {explainProb && explainProb.model.type === 'array' && (
+        {explainProb && explainProb.model && (
           <div className="flight-explain">
-            <ArrayModel rows={explainProb.model.rows} cols={explainProb.model.cols} split={explainProb.model.split} cell={14} />
+            <ExplainModel problem={explainProb} small />
           </div>
         )}
       </div>
@@ -326,11 +327,11 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
               aria-label={mode === 'bijen' ? `bij ${i + 1}: ${p.text}` : `bij ${beeValues[i]}`}
               tabIndex={0}
             >
-              <div className="bee-tag">{mode === 'bijen' ? (queen ? 'koningin' : `bij ${i + 1}`) : `bij ${beeValues[i]}`}</div>
+              <div className="bee-tag">{mode === 'bijen' ? (queen ? 'koningin' : `bij ${i + 1}`) : `bij ${display(p.kind, beeValues[i])}`}</div>
               <Bee size={queen ? 112 : 96} mood={isLanded ? 'trots' : selected === i ? 'nieuwsgierig' : 'blij'} outfit={theme.beeOutfit} look={queen ? { body: '#F2B233', stripe: '#3B2F6B', wing: '#FFFFFF', extra: 'kroon' } : undefined} />
               {mode === 'bijen' && (
-                <div className="bee-sign">
-                  {p.a} × {p.b}
+                <div className={`bee-sign ${(p.label ?? '').length > 9 ? 'bee-sign-long' : ''}`}>
+                  {p.label ?? p.text}
                 </div>
               )}
             </div>
@@ -350,15 +351,15 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
               }}
               className={`flower-target ${done ? 'flower-done' : ''} ${glowFlower === j ? 'flower-glow' : ''}`}
               onClick={() => onFlowerTap(j)}
-              aria-label={mode === 'bijen' ? `vakje ${f.value}` : `vakje ${prob?.text}`}
+              aria-label={mode === 'bijen' ? `vakje ${display(problems[0]?.kind ?? 'int', f.value)}` : `vakje ${prob?.text}`}
             >
               <HexCell size={mode === 'erbij' ? 150 : 124} done={done} />
-              <span className={`flower-label ${mode === 'erbij' ? 'flower-label-sum' : ''}`}>
+              <span className={`flower-label ${mode === 'erbij' ? 'flower-label-sum' : ''} ${mode === 'bijen' && display(problems[0]?.kind ?? 'int', f.value).length > 5 ? 'flower-label-long' : ''}`}>
                 {mode === 'bijen' ? (
-                  f.value
+                  display(problems[0]?.kind ?? 'int', f.value)
                 ) : prob ? (
                   <>
-                    {prob.a} × <span className="mini-bee">{done ? prob.answer : <Bee size={34} flap={false} />}</span> = {prob.a * prob.answer}
+                    {prob.a} × <span className="mini-bee">{done ? prob.answer : <Bee size={34} flap={false} />}</span> = {(prob.a ?? 0) * (prob.b ?? 0)}
                   </>
                 ) : null}
               </span>

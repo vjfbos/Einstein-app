@@ -10,15 +10,26 @@ en werkt offline.
 
 Het volledige ontwerp (curriculumkaart, sessiestructuur, stijlgids) staat in [`docs/PLAN.md`](docs/PLAN.md).
 
-## Wat er nu in zit (MVP)
+## Wat er in zit
 
-- **Instaptoets** (eenmalig, als spel). Tafels die Jolie al beheerst worden overgeslagen en komen terug als herhaling.
+- **Instaptoets** (eenmalig, als spel). Bouwstenen die Jolie al beheerst worden overgeslagen en komen terug als herhaling.
+  Wie de app al gebruikte voor alle domeinen erbij kwamen, krijgt één keer een korte check van de nieuwe onderdelen
+  (overslaan mag).
 - **Een volledige dagelijkse sessie:** warming-up, uitleg of "weet je nog?", oefenen, mix en daarna het beloningsspel.
   - De timer is een **honingpot** die volloopt, geen klok die aftelt.
   - Een som wordt altijd afgemaakt.
   - Er is een **pauzeknop**, en de app pauzeert vanzelf na 2 minuten stilte of als de iPad dicht gaat.
-- **Bouwstenen T1–T4** (de tafels):
-  - Elke bouwsteen heeft uitleg in drie stappen: zien (bloemen met bijtjes), tekenen (het rechthoekmodel) en rekenen.
+- **Alle 50 bouwstenen uit de curriculumkaart**, in een leerlijn die de domeinen afwisselt:
+  - Tafels en deeltafels, hoofdrekenen, kolomrekenen, grote getallen, getallenlijn, afronden en schatten.
+  - Vermenigvuldigen (ook kolom) en delen (met rest, staartdeling, rest in een verhaal).
+  - Breuken, kommagetallen, procenten en verhoudingen (tabel, schaal).
+  - Meten (lengte, gewicht, inhoud, omtrek en oppervlakte), tijd (klokkijken, tijdsduur, eenheden), geld en
+    verhaalsommen in meerdere stappen.
+  - Elke som komt uit een generator; er is niets overgenomen uit een methode.
+- **Uitleg per bouwsteen:**
+  - Tafels: zien (bloemen met bijtjes), tekenen (het rechthoekmodel) en rekenen.
+  - Andere bouwstenen: idee met een voorbeeld en een model (getallenlijn, breukstrook, klok, kolom, staartdeling,
+    verhoudingstabel, honderdveld, munten, …), daarna een voorbeeld stap voor stap en drie controlevragen.
   - Daarna begeleid oefenen en zelfstandig oefenen.
   - Beheerst = ≥ 85 % goed over de laatste 20 opgaven, verspreid over minstens 2 dagen, en voor tafels ook vlot.
 - **Adaptief:**
@@ -29,6 +40,8 @@ Het volledige ontwerp (curriculumkaart, sessiestructuur, stijlgids) staat in [`d
 - **Foutpatronen:** de app herkent onder meer buurfeiten, + in plaats van ×, omgedraaide cijfers en moeite met een
   bepaalde tafel. Bij een terugkerend patroon volgt een mini-les van een minuut.
 - **Feedback bij een fout:** eerst een hint, daarna een visuele uitleg van de denkstap. Nooit een rood kruis.
+- **Antwoorden:** het eigen toetsenbord krijgt waar nodig een extra toets: komma, breukstreep, "rest" of dubbele punt.
+  Gelijkwaardige breuken worden goed gerekend waar dat mag.
 - **Spelvormen:** intikken op het grote eigen cijfertoetsenbord, kiezen in de honingraat, **Bijenvlucht** en **Smileys**.
   - Slepen of tik-tik: bijtjes met "bij 1, bij 2…" en een som naar de juiste bloem brengen.
   - **Erbij-variant:** "bij 7" ís het getal dat erbij hoort.

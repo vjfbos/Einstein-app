@@ -80,14 +80,15 @@ export class Director {
     const ready = this.retryQueue.findIndex((r) => r.due <= this.count);
     if (ready >= 0 && kind !== 'warmup') {
       const [r] = this.retryQueue.splice(ready, 1);
-      return { mode: 'toetsen', stage: this.stageFor(r.problem.blockId, kind), problems: [r.problem], guided: false, retry: true };
+      return { mode: r.problem.kind === 'choice' ? 'kiezen' : 'toetsen', stage: this.stageFor(r.problem.blockId, kind), problems: [r.problem], guided: false, retry: true };
     }
 
     if (kind === 'warmup') {
       const blockId = this.warmupBlock();
       const lvl = Math.max(1, this.level(blockId) - 1);
-      const mode: ItemMode = this.count % 2 === 0 ? 'kiezen' : 'toetsen';
-      return { mode, stage: 'warmup', problems: [this.make(blockId, lvl)], guided: false };
+      const p = this.make(blockId, lvl);
+      const mode: ItemMode = p.kind === 'choice' || (this.count % 2 === 0 && p.distractors.length >= 2) ? 'kiezen' : 'toetsen';
+      return { mode, stage: 'warmup', problems: [p], guided: false };
     }
 
     const blockId = kind === 'mix' ? this.mixBlock() : this.blockId;
@@ -95,21 +96,34 @@ export class Director {
     const guided = kind === 'oefenen' && (phase === 'begeleid' || phase === 'begrijpen');
     const stage = this.stageFor(blockId, kind);
     const lvl = this.level(blockId);
-    const mode = this.pickMode(guided, lvl);
+    let mode = this.pickMode(guided, lvl);
+    const block = BLOCK_BY_ID[blockId];
+    const isTable = Boolean(block?.lesson);
+    if (mode === 'erbij' && !isTable) mode = 'kiezen';
+    if ((mode === 'bijen' || mode === 'smileys') && !block?.sets) mode = mode === 'bijen' ? 'kiezen' : 'toetsen';
 
     if (mode === 'bijen' || mode === 'erbij' || mode === 'smileys') {
       const n = mode === 'smileys' ? (lvl <= 2 ? 3 : 4) : lvl <= 2 ? 3 : lvl <= 4 ? 4 : 5;
-      return { mode, stage, problems: this.makeSet(blockId, lvl, n, mode === 'erbij' ? 'missing' : mode === 'smileys' ? undefined : 'product'), guided: false };
+      const set = this.makeSet(blockId, lvl, n, isTable ? (mode === 'erbij' ? 'missing' : mode === 'smileys' ? undefined : 'product') : undefined);
+      if (set.length >= 2) return { mode, stage, problems: set, guided: false };
+      set.forEach((p) => this.seen.delete(p.key));
+      mode = 'toetsen';
     }
-    return { mode, stage, problems: [this.make(blockId, lvl)], guided };
+    const p = this.make(blockId, lvl);
+    // Keuzevragen (< = >) altijd met knoppen
+    if (p.kind === 'choice') mode = 'kiezen';
+    if (mode === 'kiezen' && p.distractors.length < 2) mode = 'toetsen';
+    return { mode, stage, problems: [p], guided };
   }
 
   /** Een set sommen met verschillende uitkomsten, voor het bijenspel. */
   makeSet(blockId: string, level: number, n: number, form?: Problem['form']): Problem[] {
     const out: Problem[] = [];
-    const answers = new Set<number>();
+    const answers = new Set<string>();
     for (let tries = 0; out.length < n && tries < 80; tries++) {
       const p = this.generate(blockId, level, form);
+      // Alleen korte sommen met een label passen op een bijtje of naast een smiley
+      if (!p.label || p.kind === 'choice' || p.figure) continue;
       if (answers.has(p.answer) || out.some((o) => o.key === p.key)) continue;
       out.push(p);
       answers.add(p.answer);
@@ -127,8 +141,16 @@ export class Director {
     }
   }
 
-  /** Hetzelfde tafelfeit, maar omgedraaid of in een andere vorm. */
+  /** Hetzelfde tafelfeit omgedraaid of in een andere vorm; bij andere bouwstenen een vergelijkbare som. */
   variantOf(p: Problem): Problem | null {
+    if (p.a === undefined || p.b === undefined || !p.form) {
+      if (!BLOCK_BY_ID[p.blockId]?.generator) return null;
+      for (let i = 0; i < 6; i++) {
+        const v = this.generate(p.blockId, p.level);
+        if (!this.seen.has(v.key)) return v;
+      }
+      return null;
+    }
     const options: [number, number, Problem['form']][] = [
       [p.b, p.a, 'product'],
       [p.a, p.b, 'product'],
@@ -137,6 +159,7 @@ export class Director {
     ];
     for (const [a, b, form] of options) {
       if (form === 'missing' && (a === 1 || b === 1)) continue;
+      if (!form) continue;
       const v = buildProblem(p.blockId, p.level, a, b, form);
       if (!this.seen.has(v.key)) return v;
     }

@@ -27,6 +27,8 @@ async function checkOverflow(label) {
 
 /** Lees de som van het scherm en reken het antwoord uit. */
 async function solveVisible() {
+  const hooked = await page.locator('[data-test-answer]').first().getAttribute('data-test-answer', { timeout: 500 }).catch(() => null);
+  if (hooked !== null) return /^\d+$/.test(hooked) ? Number(hooked) : hooked;
   return page.evaluate(() => {
     const el = document.querySelector('.item-top .problem');
     if (!el) return null;
@@ -38,7 +40,7 @@ async function solveVisible() {
 }
 
 async function typeNumber(n) {
-  for (const d of String(n)) await page.click(`.keypad .key:text-is("${d}")`);
+  for (const d of String(n)) await page.click(/\d/.test(d) ? `.keypad .key:text-is("${d}")` : '.keypad .key-extra');
   await page.click('.keypad .key-ok');
 }
 
@@ -126,17 +128,18 @@ async function playSmileys() {
 async function playItem() {
   if (await page.locator('.smileys').count()) return playSmileys();
   if (await page.locator('.flight').count()) return playFlight();
-  if (await page.locator('.honeycomb').count()) {
+  if (await page.locator('.honeycomb, .sign-choices').count()) {
     await shot('kiezen-honingraat');
-    const ans = await solveVisible();
+    const ans = String(await solveVisible());
+    const btns = '.hex-btn, .sign-btn';
     if (wrongDone.choice < 1) {
       wrongDone.choice++;
-      const wrong = page.locator(`.hex-btn:not(:has-text("${ans}"))`).first();
+      const wrong = page.locator(btns).and(page.locator(`:not([data-value="${ans}"])`)).first();
       await wrong.click();
       await page.clock.runFor(300);
       await shot('kiezen-hint');
     }
-    await page.locator(`.hex-btn`).filter({ hasText: new RegExp(`^${ans}$`) }).click();
+    await page.locator(`.hex-btn[data-value="${ans}"], .sign-btn[data-value="${ans}"]`).first().click();
     await page.clock.runFor(1300);
     return;
   }
@@ -146,10 +149,10 @@ async function playItem() {
     if (wrongDone.keypad < 2) {
       // Twee keer fout: eerst hint, dan visuele uitleg
       wrongDone.keypad += 2;
-      await typeNumber(ans + 1);
+      await typeNumber(typeof ans === 'number' ? ans + 1 : 9);
       await page.clock.runFor(400);
       await shot('som-hint');
-      await typeNumber(ans + 2);
+      await typeNumber(typeof ans === 'number' ? ans + 2 : 8);
       await page.clock.runFor(400);
       await shot('som-uitleg');
     }
@@ -244,6 +247,7 @@ async function runSession() {
     await page.clock.runFor(45_000);
     await checkOverflow(`sessie stap ${step}`);
   }
+  await page.screenshot({ path: `${OUT}vast.png` });
   throw new Error('Sessie liep niet af');
 }
 
@@ -255,6 +259,7 @@ async function main() {
     page.on('console', (m) => m.type() === 'error' && errors.push(`[${name}] console: ${m.text()}`));
     page.on('pageerror', (e) => errors.push(`[${name}] pageerror: ${e.message}`));
     await page.clock.install({ time: new Date('2026-12-14T16:00:00') });
+    await ctx.addInitScript(() => localStorage.setItem('rekenbij-test', '1'));
     await page.goto(BASE);
     await page.clock.runFor(500);
     shots.clear();
@@ -270,6 +275,18 @@ async function main() {
     // T2: één fout → hier beginnen
     await typeNumber((await solveVisible()) + 1);
     await page.clock.runFor(300);
+    // Daarna komen de andere domeinen; die laten we allemaal fout gaan
+    for (let guard = 0; guard < 80 && !(await page.locator('button:has-text("Naar huis")').count()); guard++) {
+      if (await page.locator('.keypad .key-ok').count()) {
+        const ok = page.locator('.keypad .key-ok');
+        await page.locator('.keypad .key:text-is("1")').click();
+        if (await ok.isEnabled()) await ok.click();
+      } else {
+        const btn = page.locator('.hex-btn, .sign-btn').first();
+        if (await btn.count()) await btn.click();
+      }
+      await page.clock.runFor(400);
+    }
     await sh('instaptoets-klaar');
     await page.click('button:has-text("Naar huis")');
     await page.clock.runFor(500);
@@ -355,8 +372,9 @@ async function main() {
   console.log('\n✅ Rooktest geslaagd');
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  await page?.screenshot({ path: `${OUT}fout.png` }).catch(() => undefined);
   console.log(errors.join('\n'));
   process.exit(1);
 });

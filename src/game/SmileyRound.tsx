@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import type { Problem } from '../curriculum/types';
 import type { ProblemResult } from '../components/ItemPlayer';
 import { Smiley, type SmileyMood } from '../components/art/Misc';
-import { ArrayModel } from '../components/ArrayModel';
+import { ExplainModel } from '../components/ItemPlayer';
+import { display } from '../curriculum/answers';
 import { ZoemSays } from '../components/ZoemSays';
 import { PRAISE, pick } from '../components/texts';
 import { sfx } from '../audio/sound';
@@ -27,7 +28,7 @@ export function SmileyRound({ problems, seed = 1, onDone, onActivity }: Props) {
   const faces = useMemo(() => {
     const rng = createRng(seed * 13 + 5);
     const answers = problems.map((p) => p.answer);
-    const extra = problems.flatMap((p) => p.distractors).find((d) => !answers.includes(d) && d > 0);
+    const extra = problems.flatMap((p) => p.distractors).find((d) => !answers.includes(d) && d !== '');
     const values = extra !== undefined && answers.length < 5 ? [...answers, extra] : answers;
     return rng.shuffle(values).map((v, i) => ({ v, color: COLORS[(i + seed) % COLORS.length], delay: (i * 0.37) % 1.6 }));
   }, [problems, seed]);
@@ -39,10 +40,11 @@ export function SmileyRound({ problems, seed = 1, onDone, onActivity }: Props) {
   const [wrongs, setWrongs] = useState(0);
   const [message, setMessage] = useState<{ text: string; mood: 'blij' | 'nieuwsgierig' | 'denkend' | 'trots' } | null>(null);
   const [explain, setExplain] = useState(false);
-  const results = useRef<{ given?: number; tries: number; ms?: number }[]>(problems.map(() => ({ tries: 0 })));
+  const results = useRef<{ given?: string; tries: number; ms?: number }[]>(problems.map(() => ({ tries: 0 })));
   const t0 = useRef(performance.now());
   const busy = useRef(false);
 
+  const kind = problems[0]?.kind ?? 'int';
   const pi = order[step];
   const prob = problems[pi];
 
@@ -106,9 +108,9 @@ export function SmileyRound({ problems, seed = 1, onDone, onActivity }: Props) {
         </div>
         <div className="smileys-msg">
           {message ? <ZoemSays mood={message.mood} size={64}>{message.text}</ZoemSays> : <ZoemSays mood="blij" size={64}>Tik de smiley met het goede antwoord.</ZoemSays>}
-          {explain && prob && prob.model.type === 'array' && (
+          {explain && prob && prob.model && (
             <div className="flight-explain">
-              <ArrayModel rows={prob.model.rows} cols={prob.model.cols} split={prob.model.split} cell={14} />
+              <ExplainModel problem={prob} small />
             </div>
           )}
         </div>
@@ -122,10 +124,10 @@ export function SmileyRound({ problems, seed = 1, onDone, onActivity }: Props) {
             style={{ ['--d' as string]: `${f.delay}s` }}
             onClick={() => tap(i)}
             disabled={gone.includes(i)}
-            aria-label={`smiley ${f.v}`}
+            aria-label={`smiley ${display(kind, f.v)}`}
           >
             <Smiley size={124} color={f.color} mood={mood[i] ?? 'wacht'} />
-            <span className="smiley-val">{f.v}</span>
+            <span className={`smiley-val ${display(kind, f.v).length > 4 ? 'smiley-val-long' : ''}`}>{display(kind, f.v)}</span>
           </button>
         ))}
       </div>

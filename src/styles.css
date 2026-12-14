@@ -642,3 +642,103 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
   .smileys-top { grid-template-columns: 1fr; }
   .slide-wrap, .flood-wrap { flex-direction: column; }
 }
+
+/* ── Alle rekendomeinen: vraagtekst, plaatjes, breuken en extra toetsen ── */
+.item-top { gap: 18px; align-content: center; }
+.item-prompt { margin: 0; font-size: clamp(19px, 2.4vh, 23px); font-weight: 650; line-height: 1.4; text-align: center; max-width: 34em; color: var(--inkt); text-wrap: balance; }
+.item-figure { display: grid; place-items: center; max-width: 100%; overflow-x: auto; }
+.item-has-figure .item-top { padding: 24px 20px; }
+.problem-m { font-size: 34px; }
+.problem .word { font-size: 0.62em; font-weight: 650; color: var(--ink-2); }
+.problem .num mark.digit-mark { background: var(--honing-l); color: inherit; border-radius: 8px; padding: 0 0.08em; box-shadow: inset 0 -4px 0 var(--honing); }
+.blank-wrap { display: inline-flex; align-items: center; gap: 0.18em; }
+.unit { font-size: 0.6em; font-weight: 650; color: var(--ink-2); }
+.answer-choice { min-width: 1.5em; }
+.frac { display: inline-grid; justify-items: center; align-items: center; line-height: 1; gap: 0.06em; font-size: 0.78em; vertical-align: middle; }
+.frac > span:not(.frac-bar) { min-width: 0.9em; text-align: center; }
+.frac .answer-box { height: 1.15em; min-width: 1.3em; font-size: 0.9em; }
+.frac-bar { display: block; width: 100%; min-width: 1.1em; height: 0.07em; min-height: 3px; background: currentColor; border-radius: 2px; }
+.frac-in { font-size: 0.72em; }
+
+.keypad-extra { grid-template-rows: repeat(4, auto) auto; }
+.keypad-extra .key { height: clamp(62px, 9vh, 84px); }
+.keypad-extra .key-ok { grid-column: 1 / -1; height: clamp(54px, 7.5vh, 70px); }
+.key-extra { background: var(--honing-l); font-size: 34px; font-weight: 750; }
+.key-word { font-size: 19px; }
+.key-frac { display: inline-grid; justify-items: center; font-size: 15px; line-height: 1; gap: 2px; color: var(--ink-2); }
+.key-frac .frac-bar { width: 22px; height: 3px; background: var(--inkt); }
+
+.sign-choices { display: grid; grid-template-columns: repeat(3, 110px); gap: 16px; padding: 20px 0; }
+.sign-btn {
+  height: 110px; border: 0; border-radius: 26px; background: #fff; font-size: 54px; font-weight: 750; color: var(--inkt); cursor: pointer;
+  box-shadow: 0 1px 0 rgba(20, 24, 40, 0.06), 0 6px 16px rgba(20, 24, 40, 0.08); touch-action: manipulation; transition: transform 0.12s var(--ease), background 0.2s, opacity 0.3s;
+}
+.sign-btn:active { transform: scale(0.96); }
+.sign-btn.hex-good { background: var(--munt); color: #fff; }
+.honeycomb-long .hex-btn { font-size: 26px; padding: 0 22px; }
+.bee-sign-long { font-size: 17px; white-space: nowrap; }
+.smiley-val-long { font-size: 22px; padding: 2px 10px; }
+
+/* Plaatjes */
+.fig { display: block; max-width: 100%; height: auto; }
+.fig-stack { display: grid; gap: 10px; justify-items: start; }
+.fig-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-label { font-weight: 750; font-size: 20px; min-width: 3ch; }
+.nl-label { font: 650 17px var(--font); fill: var(--ink-2); }
+.nl-strong { fill: var(--inkt); font-weight: 750; }
+.nl-jump { font: 750 15px var(--font); fill: var(--honing-d); }
+.clock-num { font: 750 22px var(--font); fill: var(--inkt); }
+.clock-num-s { font: 700 15px var(--font); fill: var(--inkt); }
+.fig-table { border-collapse: separate; border-spacing: 0; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--line, #e7e3da); background: #fff; font-size: 22px; font-weight: 700; }
+.fig-table th { background: var(--honing-l); font-size: 15px; font-weight: 700; color: var(--ink-2); padding: 10px 14px; text-align: left; }
+.fig-table td { padding: 10px 16px; min-width: 58px; text-align: center; border-left: 2px solid var(--line, #e7e3da); }
+.fig-table tr + tr td, .fig-table tr + tr th { border-top: 2px solid var(--line, #e7e3da); }
+.fig-table td.is-ask { background: #fff5dc; color: var(--honing-d); }
+.fig-place th { text-align: center; padding: 6px 10px; }
+.fig-place td { min-width: 46px; font-size: 28px; font-variant-numeric: tabular-nums; }
+.fig-place td.is-comma, .fig-place th:empty { min-width: 12px; padding: 0; border-left: 0; }
+.fig-column { display: inline-grid; justify-items: end; font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; letter-spacing: 0.04em; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.fig-column.is-big { font-size: 40px; }
+.col-line { display: flex; gap: 0.5ch; align-items: baseline; }
+.col-op { width: 1.2ch; color: var(--ink-3); text-align: left; }
+.col-num { text-align: right; }
+.col-rule { justify-self: stretch; height: 3px; background: var(--inkt); border-radius: 2px; margin: 4px 0; }
+.col-result { color: #1d6e51; min-height: 1.2em; }
+.fig-division td { border-left: 0; text-align: right; font-size: 20px; padding: 6px 12px; }
+.fig-division .div-note { text-align: left; color: var(--ink-2); font-size: 16px; }
+.fig-division .div-rest { color: var(--honing-d); }
+.fig-division .div-total { color: #1d6e51; font-weight: 750; }
+.fig-coins { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 520px; }
+.coin { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; align-content: center; font-weight: 800; font-size: 22px; line-height: 1; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.12), 0 4px 10px rgba(20, 24, 40, 0.14); }
+.coin small { font-size: 11px; font-weight: 700; opacity: 0.8; }
+.coin-euro { background: radial-gradient(circle, #f5d77a 0 46%, #c9ccd4 47%); color: #3b3320; }
+.coin-goud { background: #f2c94c; color: #5a4310; width: 66px; height: 66px; }
+.coin-koper { background: #d98a4e; color: #4a250c; width: 56px; height: 56px; font-size: 19px; }
+
+/* Uitleg: voorbeeld stap voor stap */
+.walk { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.walk-problem { background: var(--kaart); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); display: grid; gap: 14px; place-items: center; }
+.walk-side { display: grid; gap: 14px; }
+.walk-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: st; }
+.walk-steps li { counter-increment: st; background: #fff; border-radius: 14px; padding: 10px 14px 10px 46px; position: relative; font-size: 19px; font-weight: 650; box-shadow: var(--shadow-s); animation: pop 0.3s var(--ease); }
+.walk-steps li::before { content: counter(st); position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; background: var(--honing); display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+.placement-topic { margin: 10px 0 0; text-align: center; color: rgba(255, 255, 255, 0.85); font-weight: 650; font-size: 15px; letter-spacing: 0.02em; }
+
+@media (max-width: 1000px) {
+  .walk { grid-template-columns: 1fr; }
+  .problem-m { font-size: 28px; }
+  .sign-choices { grid-template-columns: repeat(3, 92px); }
+  .sign-btn { height: 92px; }
+}
+.lesson-panel .model-stage { gap: 14px; align-content: center; }
+.model-caption { margin: 0; font-size: 13px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.flower-label-long { font-size: 21px; padding: 0 16px; white-space: normal; text-align: center; line-height: 1.05; }
+.pp-blocks { table-layout: fixed; }
+.pp-blocks .c-name { width: 34%; }
+.pp-blocks .c-phase { width: 19%; }
+.pp-blocks .c-bar { width: 19%; }
+.pp-blocks .c-pct { width: 11%; }
+.pp-blocks .c-lvl { width: 7%; }
+.pp-blocks .c-due { width: 10%; }
+.pp-blocks .mini-progress.wide { width: 90%; }

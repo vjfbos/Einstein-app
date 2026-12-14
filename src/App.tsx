@@ -8,6 +8,7 @@ import { Bee } from './components/art/Bee';
 import { Home } from './screens/Home';
 import { Session } from './screens/Session';
 import { Placement } from './screens/Placement';
+import { ItemPreview } from './screens/ItemPreview';
 import { GamePreview } from './games/Preview';
 import { Bakery, Collection, Stickers, GameBoxPage } from './screens/Rewards';
 import { Parents } from './screens/Parents';
@@ -15,15 +16,19 @@ import { Parents } from './screens/Parents';
 export type Screen = 'home' | 'sessie' | 'bakkerij' | 'bijen' | 'stickers' | 'doos' | 'ouders';
 
 const previewGame = new URLSearchParams(window.location.search).get('spel');
+const previewParams = new URLSearchParams(window.location.search);
+const previewItem = ['som', 'uitleg', 'bijen', 'smileys'].some((k) => previewParams.has(k)) ? previewParams : null;
 
 export function App() {
   const ready = useApp((s) => s.ready);
   const init = useApp((s) => s.init);
   const placementDone = useApp((s) => s.placementDone);
+  const domainsChecked = useApp((s) => s.domainsChecked);
   const sound = useApp((s) => s.settings.sound);
   const updateSettings = useApp((s) => s.updateSettings);
   const theme = useTheme();
   const [screen, setScreen] = useState<Screen>('home');
+  const needCheck = (!placementDone || !domainsChecked) && screen !== 'ouders';
 
   useEffect(() => {
     void init();
@@ -62,12 +67,14 @@ export function App() {
       </button>
       {previewGame ? (
         <div className="app-content"><GamePreview id={previewGame} /></div>
+      ) : previewItem ? (
+        <div className="app-content"><ItemPreview params={previewItem} /></div>
       ) : (
-      <div className="app-content" key={!placementDone && screen !== 'ouders' ? 'check' : screen}>
+      <div className="app-content" key={needCheck ? 'check' : screen}>
         {!ready ? (
           <div className="loading"><Bee size={120} /></div>
-        ) : !placementDone && screen !== 'ouders' ? (
-          <Placement onDone={() => go('home')} />
+        ) : needCheck ? (
+          <Placement part={placementDone ? 'nieuw' : 'all'} onDone={() => go('home')} />
         ) : screen === 'sessie' ? (
           <Session onExit={() => go('home')} />
         ) : screen === 'bakkerij' ? (

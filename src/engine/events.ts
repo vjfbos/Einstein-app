@@ -11,9 +11,10 @@ export interface AttemptEvent {
   blockId: string;
   key: string;
   text: string;
-  answer: number;
+  /** Oude gebeurtenissen hebben getallen, nieuwe tekst (zie curriculum/answers.ts). */
+  answer: number | string;
   /** Eerste gegeven antwoord. */
-  given: number;
+  given: number | string;
   /** Goed bij de eerste poging. */
   correct: boolean;
   tries: number;

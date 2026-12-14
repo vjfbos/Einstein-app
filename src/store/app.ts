@@ -51,6 +51,8 @@ interface AppState {
   cosmetics: Cosmetics;
   pinHash: string | null;
   placementDone: boolean;
+  /** De check voor de nieuwe domeinen (na de tafels) is gedaan of overgeslagen. */
+  domainsChecked: boolean;
   init(): Promise<void>;
   addEvents(evs: AppEvent[]): void;
   /** Vervang (of voeg toe) op id, bijv. een sessie die tussendoor wordt bijgewerkt. */
@@ -59,6 +61,7 @@ interface AppState {
   updateCosmetics(patch: Partial<Cosmetics>): void;
   setPinHash(hash: string): void;
   setPlacementDone(): void;
+  setDomainsChecked(): void;
   exportBackup(): Backup;
   importBackup(b: Backup): Promise<void>;
   resetAll(): Promise<void>;
@@ -71,14 +74,16 @@ export const useApp = create<AppState>((set, get) => ({
   cosmetics: EMPTY_COSMETICS,
   pinHash: null,
   placementDone: false,
+  domainsChecked: false,
 
   async init() {
-    const [events, settings, cosmetics, pinHash, placementDone] = await Promise.all([
+    const [events, settings, cosmetics, pinHash, placementDone, domainsChecked] = await Promise.all([
       loadEvents().catch(() => []),
       getKV<Settings>('settings').catch(() => undefined),
       getKV<Cosmetics>('cosmetics').catch(() => undefined),
       getKV<string>('pinHash').catch(() => undefined),
       getKV<boolean>('placementDone').catch(() => undefined),
+      getKV<boolean>('domainsChecked').catch(() => undefined),
     ]);
     set({
       ready: true,
@@ -87,6 +92,7 @@ export const useApp = create<AppState>((set, get) => ({
       cosmetics: { ...EMPTY_COSMETICS, ...cosmetics },
       pinHash: pinHash ?? null,
       placementDone: placementDone ?? false,
+      domainsChecked: domainsChecked ?? false,
     });
     void requestPersistence();
   },
@@ -126,6 +132,11 @@ export const useApp = create<AppState>((set, get) => ({
     void setKV('placementDone', true);
   },
 
+  setDomainsChecked() {
+    set({ domainsChecked: true });
+    void setKV('domainsChecked', true);
+  },
+
   exportBackup() {
     const { events, settings, cosmetics } = get();
     return { app: 'rekenbij', version: 1, exportedAt: new Date().toISOString(), events, settings, cosmetics };
@@ -148,14 +159,15 @@ export const useApp = create<AppState>((set, get) => ({
     await setKV('settings', settings);
     await setKV('cosmetics', cosmetics);
     await setKV('placementDone', true);
-    set({ events, settings, cosmetics, placementDone: true });
+    await setKV('domainsChecked', true);
+    set({ events, settings, cosmetics, placementDone: true, domainsChecked: true });
   },
 
   async resetAll() {
     const pin = get().pinHash;
     await clearAll();
     if (pin) await setKV('pinHash', pin);
-    set({ events: [], settings: DEFAULT_SETTINGS, cosmetics: EMPTY_COSMETICS, placementDone: false });
+    set({ events: [], settings: DEFAULT_SETTINGS, cosmetics: EMPTY_COSMETICS, placementDone: false, domainsChecked: false });
   },
 }));
 

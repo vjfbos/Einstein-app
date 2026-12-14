@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BLOCK_BY_ID } from '../curriculum/blocks';
 import { classifyError } from '../curriculum/misconceptions';
 import { Director, planSession, type Item, type Segment } from '../engine/director';
@@ -9,11 +9,12 @@ import { earnedBees, rewardStats } from '../engine/rewards';
 import { createRng, uid } from '../lib/rng';
 import { useApp } from '../store/app';
 import { useProgress, useTheme } from '../hooks';
-import { ItemPlayer, type ProblemResult } from '../components/ItemPlayer';
+import { ExplainModel, ItemPlayer, type ProblemResult } from '../components/ItemPlayer';
+import { display } from '../curriculum/answers';
 import { BeeFlight } from '../game/BeeFlight';
 import { RewardGames } from '../games/RewardGames';
 import { SmileyRound } from '../game/SmileyRound';
-import { Lesson } from './Lesson';
+import { Lesson, exampleProblems } from './Lesson';
 import { ZoemSays } from '../components/ZoemSays';
 import { ArrayModel } from '../components/ArrayModel';
 import { Bee } from '../components/art/Bee';
@@ -414,6 +415,7 @@ export function Session({ onExit }: { onExit(): void }) {
 /** "Weet je nog?": korte herhaling van de strategie bij een lopende bouwsteen. */
 function Recap({ blockId, onDone }: { blockId: string; onDone(): void }) {
   const block = BLOCK_BY_ID[blockId];
+  if (!block.lesson) return <ConceptRecap blockId={blockId} onDone={onDone} />;
   const t = block.lesson?.focus ?? [7];
   const a = block.lesson?.strategy === 'splitsen' ? 7 : 4;
   const b = t[t.length - 1];
@@ -426,6 +428,26 @@ function Recap({ blockId, onDone }: { blockId: string; onDone(): void }) {
       <div className="model-stage">
         <ArrayModel rows={a} cols={b} split={s.split} cell={24} />
       </div>
+      <div className="lesson-actions">
+        <button type="button" className="btn btn-primary btn-big" onClick={onDone}>Verder</button>
+      </div>
+    </div>
+  );
+}
+
+function ConceptRecap({ blockId, onDone }: { blockId: string; onDone(): void }) {
+  const block = BLOCK_BY_ID[blockId];
+  const ex = useMemo(() => exampleProblems(block, 3).find((p) => p.model) ?? exampleProblems(block, 1)[0], [block]);
+  return (
+    <div className="lesson-panel">
+      <ZoemSays mood="denkend">
+        Weet je nog? {block.teach?.tip} Bijvoorbeeld: {ex.text.replace(/\?/, display(ex.kind, ex.answer))}{ex.steps.length ? ` (${ex.steps.join(' → ')})` : ''}.
+      </ZoemSays>
+      {ex.model && (
+        <div className="model-stage">
+          <ExplainModel problem={ex} />
+        </div>
+      )}
       <div className="lesson-actions">
         <button type="button" className="btn btn-primary btn-big" onClick={onDone}>Verder</button>
       </div>
