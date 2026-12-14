@@ -76,7 +76,7 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
       setMessage(`${pick(TRY_AGAIN)} ${problem.hint}`);
       setPhase('hint');
     } else {
-      setMessage(`${pick(EXPLAIN_INTRO)} ${problem.steps.join(' → ')}. Vul het antwoord nu zelf in.`);
+      setMessage(`${pick(EXPLAIN_INTRO)} ${problem.steps.join(' → ')}. Vul nu zelf het antwoord in.`);
       setPhase('explain');
     }
   };
@@ -97,7 +97,7 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
         <ProblemView tokens={problem.tokens} input={mode === 'toetsen' ? input : phase === 'good' ? String(problem.answer) : ''} state={boxState} />
         {phase === 'good' && (
           <div className="good-burst" aria-hidden>
-            <Smiley size={64} mood="wow" color="var(--munt)" />
+            <Smiley size={52} />
           </div>
         )}
       </div>

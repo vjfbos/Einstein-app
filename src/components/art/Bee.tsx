@@ -14,12 +14,13 @@ interface Props {
   title?: string;
 }
 
-const DEFAULT_LOOK: BeeLook = { body: '#F5B731', stripe: '#2D2346', wing: '#DFF3FF' };
+const DEFAULT_LOOK: BeeLook = { body: '#F2B233', stripe: '#1F2433', wing: '#FFFFFF' };
+const INK = '#1F2433';
 
-/** Het bijtje: één rond lijfje met een gezichtje. Eigen ontwerp. */
+/** Het bijtje: strak, icoonachtig figuurtje met een donker kopje. Eigen ontwerp. */
 export function Bee({ size = 96, mood = 'blij', look = DEFAULT_LOOK, outfit, flap = true, className, title }: Props) {
   const id = useId().replace(/:/g, '');
-  const ink = '#2D2346';
+  const head = look.stripe;
   return (
     <svg
       viewBox="0 0 120 100"
@@ -32,47 +33,39 @@ export function Bee({ size = 96, mood = 'blij', look = DEFAULT_LOOK, outfit, fla
     >
       <defs>
         <clipPath id={`body-${id}`}>
-          <ellipse cx="60" cy="60" rx="38" ry="30" />
+          <ellipse cx="52" cy="60" rx="34" ry="25" />
         </clipPath>
-        <radialGradient id={`shine-${id}`} cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
       </defs>
       {/* Vleugels */}
-      <g className={flap ? 'bee-wings' : undefined} style={{ transformOrigin: '58px 36px' }}>
-        <ellipse cx="44" cy="22" rx="17" ry="22" transform="rotate(-25 44 22)" fill={look.wing} fillOpacity="0.9" stroke="#fff" strokeWidth="2" />
-        <ellipse cx="66" cy="20" rx="14" ry="20" transform="rotate(18 66 20)" fill={look.wing} fillOpacity="0.9" stroke="#fff" strokeWidth="2" />
+      <g className={flap ? 'bee-wings' : undefined} style={{ transformOrigin: '56px 42px' }}>
+        <ellipse cx="44" cy="28" rx="13" ry="20" transform="rotate(-22 44 28)" fill={look.wing} fillOpacity="0.78" stroke={INK} strokeOpacity="0.18" strokeWidth="1.5" />
+        <ellipse cx="62" cy="26" rx="11" ry="18" transform="rotate(16 62 26)" fill={look.wing} fillOpacity="0.78" stroke={INK} strokeOpacity="0.18" strokeWidth="1.5" />
       </g>
-      {/* Angeltje */}
-      <path d="M22 62 L12 66 L22 69 Z" fill={ink} />
+      {/* Angel */}
+      <path d="M19 60 L9 63 L19 66 Z" fill={INK} />
       {/* Lijf */}
-      <ellipse cx="60" cy="60" rx="38" ry="30" fill={look.body} />
+      <ellipse cx="52" cy="60" rx="34" ry="25" fill={look.body} />
       <g clipPath={`url(#body-${id})`}>
-        <rect x="27" y="20" width="9" height="80" rx="4" fill={look.stripe} />
-        <rect x="42" y="20" width="9" height="80" rx="4" fill={look.stripe} />
-        <ellipse cx="60" cy="60" rx="38" ry="30" fill={`url(#shine-${id})`} />
+        <rect x="32" y="30" width="8" height="60" fill={look.stripe} />
+        <rect x="47" y="30" width="8" height="60" fill={look.stripe} />
+        <ellipse cx="44" cy="46" rx="22" ry="8" fill="#fff" opacity="0.18" />
       </g>
-      <ellipse cx="60" cy="60" rx="38" ry="30" fill="none" stroke={ink} strokeOpacity="0.12" strokeWidth="2" />
       {/* Voelsprieten */}
-      <path d="M74 33 Q74 18 66 12" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M86 36 Q92 20 100 16" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />
-      <circle cx="66" cy="12" r="4.5" fill={ink} />
-      <circle cx="100" cy="16" r="4.5" fill={ink} />
-      {/* Sjaal (winter) */}
+      <path d="M83 40 Q80 28 74 22" stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d="M93 40 Q98 28 104 23" stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <circle cx="74" cy="22" r="3.2" fill={INK} />
+      <circle cx="104" cy="23" r="3.2" fill={INK} />
+      {/* Kopje */}
+      <circle cx="88" cy="55" r="17" fill={head} />
       {outfit?.scarf && (
         <g>
-          <path d="M58 76 Q62 92 70 90" fill="none" stroke={outfit.scarf[0]} strokeWidth="0" />
-          <rect x="54" y="30" width="10" height="60" rx="5" fill={outfit.scarf[0]} transform="rotate(8 59 60)" />
-          <rect x="54" y="42" width="10" height="5" fill={outfit.scarf[1]} transform="rotate(8 59 60)" />
-          <rect x="54" y="62" width="10" height="5" fill={outfit.scarf[1]} transform="rotate(8 59 60)" />
-          <rect x="60" y="82" width="9" height="16" rx="4" fill={outfit.scarf[0]} transform="rotate(-18 64 88)" />
+          <rect x="67" y="42" width="9" height="34" rx="4.5" fill={outfit.scarf[0]} />
+          <rect x="67" y="53" width="9" height="4" fill={outfit.scarf[1]} />
+          <rect x="67" y="64" width="9" height="4" fill={outfit.scarf[1]} />
+          <rect x="66" y="72" width="8" height="15" rx="4" fill={outfit.scarf[0]} transform="rotate(-16 70 78)" />
         </g>
       )}
       <Face mood={mood} />
-      {/* Wangetjes */}
-      <ellipse cx="70" cy="66" rx="5" ry="3.2" fill="#FF8FB3" opacity="0.6" />
-      <ellipse cx="95" cy="66" rx="4" ry="3" fill="#FF8FB3" opacity="0.6" />
       {outfit && <Outfit outfit={outfit} />}
       {look.extra && <Extra kind={look.extra} />}
     </svg>
@@ -80,86 +73,80 @@ export function Bee({ size = 96, mood = 'blij', look = DEFAULT_LOOK, outfit, fla
 }
 
 function Face({ mood }: { mood: Mood }) {
-  const ink = '#2D2346';
-  if (mood === 'slapend' || mood === 'trots') {
+  const w = '#FFFFFF';
+  if (mood === 'slapend')
     return (
-      <g stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round">
-        <path d={mood === 'trots' ? 'M70 54 Q75 48 80 54' : 'M70 53 Q75 57 80 53'} />
-        <path d={mood === 'trots' ? 'M86 54 Q91 48 96 54' : 'M86 53 Q91 57 96 53'} />
-        {mood === 'trots' ? (
-          <path d="M74 63 Q83 75 93 63 Z" fill={ink} />
-        ) : (
-          <path d="M80 66 Q83 68 86 66" />
-        )}
+      <g stroke={w} strokeWidth="2" fill="none" strokeLinecap="round">
+        <path d="M81 53 L87 53" />
+        <path d="M91 53 L97 53" />
       </g>
     );
-  }
-  const pupilDy = mood === 'denkend' ? -3 : 0;
+  if (mood === 'trots' || mood === 'blij')
+    return (
+      <g stroke={w} strokeWidth="2.2" fill="none" strokeLinecap="round">
+        {mood === 'trots' ? (
+          <>
+            <path d="M81 53 Q84 50 87 53" />
+            <path d="M91 53 Q94 50 97 53" />
+          </>
+        ) : (
+          <>
+            <circle cx="84" cy="52" r="1.6" fill={w} stroke="none" />
+            <circle cx="94" cy="52" r="1.6" fill={w} stroke="none" />
+          </>
+        )}
+        <path d="M84 60 Q89 64 94 60" />
+      </g>
+    );
+  const dy = mood === 'denkend' ? -2 : 0;
   return (
     <g>
-      <ellipse cx="75" cy="53" rx="6" ry="7" fill="#fff" />
-      <ellipse cx="91" cy="53" rx="5.5" ry="6.5" fill="#fff" />
-      <circle cx="76.5" cy={54 + pupilDy} r="3.8" fill={ink} />
-      <circle cx="92" cy={54 + pupilDy} r="3.5" fill={ink} />
-      <circle cx="78" cy={52 + pupilDy} r="1.3" fill="#fff" />
-      <circle cx="93.3" cy={52 + pupilDy} r="1.2" fill="#fff" />
-      {mood === 'blij' && <path d="M77 64 Q84 72 91 64" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />}
-      {mood === 'nieuwsgierig' && (
-        <>
-          <ellipse cx="84" cy="67" rx="3" ry="3.6" fill={ink} />
-          <path d="M70 43 Q75 39 80 42" stroke={ink} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        </>
-      )}
-      {mood === 'denkend' && <path d="M78 67 L89 65" stroke={ink} strokeWidth="3" strokeLinecap="round" />}
+      <circle cx="84" cy={52 + dy} r="2.4" fill={w} />
+      <circle cx="94" cy={52 + dy} r="2.4" fill={w} />
+      {mood === 'nieuwsgierig' ? <circle cx="89" cy="61" r="2" fill={w} /> : <path d="M85 61 L93 60" stroke={w} strokeWidth="2" strokeLinecap="round" />}
     </g>
   );
 }
 
 function Outfit({ outfit }: { outfit: Theme['beeOutfit'] }) {
+  const c = outfit.hatColor ?? '#C8374A';
   switch (outfit.hat) {
     case 'muts':
       return (
         <g>
-          <path d="M66 38 Q72 6 100 16 Q104 30 100 40 Z" fill={outfit.hatColor ?? '#D93A4E'} />
-          <rect x="62" y="33" width="42" height="10" rx="5" fill="#fff" />
-          <circle cx="101" cy="14" r="7" fill="#fff" />
+          <path d="M71 47 Q71 31 88 31 Q105 31 105 47 Z" fill={c} />
+          <rect x="70" y="43" width="36" height="7" rx="3.5" fill="#F3EFE6" />
+          <circle cx="88" cy="29" r="3.6" fill="#F3EFE6" />
         </g>
       );
     case 'bloemenkrans':
       return (
         <g>
-          {[68, 78, 88, 98].map((x, i) => (
-            <g key={x} transform={`translate(${x} ${36 - (i === 1 || i === 2 ? 3 : 0)})`}>
-              {[0, 72, 144, 216, 288].map((r) => (
-                <ellipse key={r} cx="0" cy="-4" rx="3" ry="4.2" transform={`rotate(${r})`} fill={i % 2 ? '#fff' : outfit.hatColor ?? '#FF8FB3'} />
-              ))}
-              <circle r="2.4" fill="#F5B731" />
-            </g>
+          {[76, 84, 92, 100].map((x, i) => (
+            <circle key={x} cx={x} cy={i === 1 || i === 2 ? 39 : 42} r="3.2" fill={i % 2 ? '#FFFFFF' : c} stroke={INK} strokeOpacity="0.15" />
           ))}
         </g>
       );
     case 'zonnehoed':
       return (
         <g>
-          <ellipse cx="84" cy="36" rx="26" ry="6" fill={outfit.hatColor ?? '#F7D28B'} />
-          <path d="M70 36 Q72 18 84 18 Q96 18 98 36 Z" fill={outfit.hatColor ?? '#F7D28B'} />
-          <rect x="71" y="29" width="26" height="4" fill="#FF8FB3" />
+          <ellipse cx="88" cy="40" rx="24" ry="4.5" fill={c} />
+          <path d="M76 40 Q77 26 88 26 Q99 26 100 40 Z" fill={c} />
         </g>
       );
     case 'oorwarmers':
       return (
         <g>
-          <path d="M68 46 Q84 22 100 46" stroke="#7A5CFA" strokeWidth="3" fill="none" />
-          <circle cx="68" cy="47" r="7" fill={outfit.hatColor ?? '#FF8FB3'} />
-          <circle cx="100" cy="47" r="7" fill={outfit.hatColor ?? '#FF8FB3'} />
+          <path d="M72 52 Q88 30 104 52" stroke={INK} strokeWidth="2.4" fill="none" />
+          <circle cx="72" cy="53" r="5.5" fill={c} />
+          <circle cx="104" cy="53" r="5.5" fill={c} />
         </g>
       );
     default:
       return outfit.glasses ? (
-        <g fill="#2D2346">
-          <rect x="68" y="47" width="14" height="10" rx="4" />
-          <rect x="85" y="47" width="13" height="10" rx="4" />
-          <rect x="81" y="50" width="5" height="2" />
+        <g fill={INK} stroke="#fff" strokeWidth="1">
+          <rect x="79" y="48" width="9" height="7" rx="2.5" />
+          <rect x="90" y="48" width="9" height="7" rx="2.5" />
         </g>
       ) : null;
   }
@@ -168,42 +155,42 @@ function Outfit({ outfit }: { outfit: Theme['beeOutfit'] }) {
 function Extra({ kind }: { kind: NonNullable<BeeLook['extra']> }) {
   switch (kind) {
     case 'kroon':
-      return <path d="M70 34 L72 18 L79 27 L85 14 L91 27 L98 18 L100 34 Z" fill="#F5B731" stroke="#C98A00" strokeWidth="1.5" strokeLinejoin="round" />;
+      return <path d="M77 39 L78 27 L83 33 L88 24 L93 33 L98 27 L99 39 Z" fill="#F2B233" stroke="#A8740A" strokeWidth="1.2" strokeLinejoin="round" />;
     case 'ster':
-      return <path d="M86 12 L89 21 L98 21 L91 27 L94 36 L86 30 L78 36 L81 27 L74 21 L83 21 Z" fill="#FFE14D" stroke="#E0A800" strokeWidth="1.5" strokeLinejoin="round" />;
+      return <path d="M88 20 L90.5 26.5 L97 26.5 L92 30.5 L94 37 L88 33 L82 37 L84 30.5 L79 26.5 L85.5 26.5 Z" fill="#F2B233" stroke="#A8740A" strokeWidth="1" strokeLinejoin="round" />;
     case 'bloem':
       return (
-        <g transform="translate(92 32)">
-          {[0, 60, 120, 180, 240, 300].map((r) => (
-            <ellipse key={r} cx="0" cy="-6" rx="4" ry="6" transform={`rotate(${r})`} fill="#fff" stroke="#FFC2D6" strokeWidth="1" />
+        <g transform="translate(100 41)">
+          {[0, 72, 144, 216, 288].map((r) => (
+            <ellipse key={r} cx="0" cy="-4" rx="2.8" ry="4" transform={`rotate(${r})`} fill="#fff" />
           ))}
-          <circle r="4" fill="#F5B731" />
+          <circle r="2.6" fill="#F2B233" />
         </g>
       );
     case 'strik':
       return (
-        <g transform="translate(88 34)">
-          <path d="M0 0 L-10 -7 L-10 7 Z M0 0 L10 -7 L10 7 Z" fill="#FF8FB3" />
-          <circle r="3" fill="#E8466B" />
+        <g transform="translate(72 70)">
+          <path d="M0 0 L-8 -5 L-8 5 Z M0 0 L8 -5 L8 5 Z" fill="#E86A8E" />
+          <circle r="2.4" fill="#B8456A" />
         </g>
       );
     case 'bril':
       return (
-        <g fill="none" stroke="#2D2346" strokeWidth="2.4">
-          <circle cx="75" cy="53" r="8" />
-          <circle cx="91" cy="53" r="7.5" />
-          <path d="M83 52 L84 52" />
+        <g fill="none" stroke="#fff" strokeWidth="1.6">
+          <circle cx="84" cy="52" r="4.6" />
+          <circle cx="94" cy="52" r="4.6" />
+          <path d="M88.6 52 L89.4 52" />
         </g>
       );
     case 'hart':
-      return <path d="M86 40 C80 32 70 36 76 44 L86 52 L96 44 C102 36 92 32 86 40 Z" transform="translate(0 -16) scale(1)" fill="#E8466B" />;
+      return <path d="M88 31 C84 26 77 29 81 34 L88 40 L95 34 C99 29 92 26 88 31 Z" fill="#E86A8E" />;
     case 'blad':
-      return <path d="M80 34 Q92 14 104 24 Q96 40 80 34 Z" fill="#5CCB9F" stroke="#3C9B76" strokeWidth="1.5" />;
+      return <path d="M82 38 Q92 22 103 29 Q96 41 82 38 Z" fill="#2FA37A" />;
     case 'sneeuw':
       return (
-        <g transform="translate(90 24)" stroke="#8FB8FF" strokeWidth="2.4" strokeLinecap="round">
+        <g transform="translate(88 30)" stroke="#9DB8F2" strokeWidth="2" strokeLinecap="round">
           {[0, 60, 120].map((r) => (
-            <line key={r} x1="-9" y1="0" x2="9" y2="0" transform={`rotate(${r})`} />
+            <line key={r} x1="-7" y1="0" x2="7" y2="0" transform={`rotate(${r})`} />
           ))}
         </g>
       );

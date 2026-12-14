@@ -4,15 +4,15 @@ import { maart } from './maart';
 import { honingzomer } from './honingzomer';
 
 export const BASE_TOKENS: Tokens = {
-  honing: '#F5B731',
-  inkt: '#2D2346',
-  room: '#FFF8EA',
-  glazuur: '#FF8FB3',
-  munt: '#5CCB9F',
-  abrikoos: '#FF9F5A',
-  lucht: '#8FD3FF',
-  kaart: '#FFFDF7',
-  accent2: '#7A5CFA',
+  honing: '#F2B233',
+  inkt: '#1F2433',
+  room: '#F6F4EF',
+  glazuur: '#E86A8E',
+  munt: '#2FA37A',
+  abrikoos: '#E9894A',
+  lucht: '#6FA8DC',
+  kaart: '#FFFFFF',
+  accent2: '#4F5BD5',
 };
 
 /**

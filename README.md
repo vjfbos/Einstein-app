@@ -1,7 +1,7 @@
 # Rekenbij 🐝
 
-Een rekenoefen-app voor groep 7, gemaakt voor dagelijks oefenen (30 minuten) op de iPad.
-Met bijtjes, donuts en smileys als huisstijl, een adaptieve leerlijn van kleine bouwstenen
+Een rekenoefen-app voor groep 7 (Jolie, 11 jaar), gemaakt voor dagelijks oefenen (30 minuten) op de iPad.
+Met een strakke, volwassen stijl rond bijen, honingraten en donuts, een adaptieve leerlijn van kleine bouwstenen
 en Bijenvlucht, het bijenspel dat Jolie zelf heeft bedacht.
 
 Alle sommen worden met code gegenereerd. Er is geen content van andere methodes overgenomen,
@@ -98,7 +98,7 @@ volgende iteratie.
 | `src/themes/` | Eén bestand per thema. Een nieuw thema toevoegen: zie hieronder |
 | `src/game/` | Bijenvlucht en het beloningsspel (Arcade) |
 | `src/screens/` | Beginscherm, sessie, uitleg, instaptoets, beloningen en ouderportaal |
-| `src/components/art/` | Alle illustraties (bij, donut, bloem/kerstbal/tulp, honingpot, smiley, sticker) als SVG |
+| `src/components/art/` | Alle illustraties (bij, donut, bloem/kerstbal/tulp, honingpot, smiley, badge, honingraatvak) als SVG |
 | `tests/` | Vitest: generators (1000 opgaven per niveau), unieke sommen per sessie, beheersing, streak en foutpatronen |
 
 **Een maandthema toevoegen:** kopieer `src/themes/maart.ts`, pas de maand, kleuren, deeltjes, bijenoutfit,
@@ -110,5 +110,5 @@ vanzelf mee.
 
 ## Privacy
 
-Er zijn geen accounts, geen tracking en geen externe verzoeken. Het lettertype (Nunito, open licentie) zit in de app.
+Er zijn geen accounts, geen tracking en geen externe verzoeken. Het lettertype (Figtree, open licentie) zit in de app.
 De pincode van het ouderportaal wordt gehasht opgeslagen. Dat is een drempel voor kinderen, geen echte beveiliging.

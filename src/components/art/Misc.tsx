@@ -1,81 +1,72 @@
 import { useId } from 'react';
 
-/** Smiley: de huisstijl-feedback. */
-export function Smiley({ size = 48, mood = 'blij', color = '#FFD54D' }: { size?: number; mood?: 'blij' | 'hmm' | 'wow'; color?: string }) {
-  const ink = '#2D2346';
+/** Smiley als strak lijnicoon: de huisstijl-feedback, maar niet kinderachtig. */
+export function Smiley({ size = 48, color = 'var(--munt)' }: { size?: number; color?: string }) {
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
       <circle cx="24" cy="24" r="22" fill={color} />
-      <circle cx="24" cy="24" r="22" fill="none" stroke="#000" strokeOpacity="0.08" strokeWidth="2" />
-      <ellipse cx="17" cy="19" rx="2.6" ry="3.4" fill={ink} />
-      <ellipse cx="31" cy="19" rx="2.6" ry="3.4" fill={ink} />
-      {mood === 'blij' && <path d="M14 28 Q24 38 34 28" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />}
-      {mood === 'wow' && <path d="M14 27 Q24 40 34 27 Z" fill={ink} />}
-      {mood === 'hmm' && <path d="M16 31 Q24 28 32 31" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />}
-      <ellipse cx="12" cy="27" rx="3" ry="2" fill="#FF8FB3" opacity="0.6" />
-      <ellipse cx="36" cy="27" rx="3" ry="2" fill="#FF8FB3" opacity="0.6" />
+      <circle cx="17" cy="20" r="2.4" fill="#fff" />
+      <circle cx="31" cy="20" r="2.4" fill="#fff" />
+      <path d="M15 28 Q24 36 33 28" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
     </svg>
   );
 }
 
-/** Honingpot die volloopt: de vriendelijke timer. */
-export function Honeypot({ level, size = 56, sleeping }: { level: number; size?: number; sleeping?: boolean }) {
+/** Honingpot die volloopt: de rustige timer. */
+export function Honeypot({ level, size = 56 }: { level: number; size?: number }) {
   const id = useId().replace(/:/g, '');
   const fill = Math.max(0, Math.min(1, level));
-  const top = 28 + (1 - fill) * 30; // pot binnenkant van y=28 tot 58
+  const top = 26 + (1 - fill) * 32;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden>
       <defs>
         <clipPath id={`jar-${id}`}>
-          <path d="M14 22 Q8 30 9 42 Q10 60 32 60 Q54 60 55 42 Q56 30 50 22 Z" />
+          <path d="M15 22 Q9 30 10 42 Q11 58 32 58 Q53 58 54 42 Q55 30 49 22 Z" />
         </clipPath>
       </defs>
-      <path d="M14 22 Q8 30 9 42 Q10 60 32 60 Q54 60 55 42 Q56 30 50 22 Z" fill="#FFF3D6" stroke="#E2A72E" strokeWidth="2.5" />
+      <path d="M15 22 Q9 30 10 42 Q11 58 32 58 Q53 58 54 42 Q55 30 49 22 Z" fill="#FBF3E2" stroke="#1F2433" strokeOpacity="0.2" strokeWidth="2" />
       <g clipPath={`url(#jar-${id})`}>
-        <rect x="0" y={top} width="64" height="64" fill="#F5B731" style={{ transition: 'y 0.8s ease' }} />
-        <path d={`M0 ${top} Q16 ${top - 3} 32 ${top} T64 ${top}`} fill="#FFD36B" />
+        <rect x="0" y={top} width="64" height="64" fill="#F2B233" style={{ transition: 'y 0.8s ease' }} />
+        <path d={`M0 ${top} Q16 ${top - 2.5} 32 ${top} T64 ${top}`} fill="#F7CB66" />
       </g>
-      <rect x="12" y="12" width="40" height="11" rx="5" fill="#C9822B" />
-      <path d="M18 23 Q20 30 22 23" fill="#F5B731" />
-      {sleeping ? (
-        <g stroke="#2D2346" strokeWidth="2" fill="none" strokeLinecap="round">
-          <path d="M22 42 Q25 44 28 42" />
-          <path d="M36 42 Q39 44 42 42" />
-        </g>
+      <rect x="13" y="13" width="38" height="10" rx="4" fill="#1F2433" />
+    </svg>
+  );
+}
+
+/** Zeshoekige badge per beheerste bouwsteen, met de code van de bouwsteen. */
+export function HexSticker({ size = 96, color, label, code, earned }: { size?: number; color: string; label: string; code?: string; earned: boolean }) {
+  const hex = (r: number) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      return `${50 + Math.cos(a) * r},${50 + Math.sin(a) * r}`;
+    }).join(' ');
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-label={label} role="img">
+      <polygon points={hex(46)} fill={earned ? color : '#ECEAE4'} />
+      <polygon points={hex(38)} fill="none" stroke={earned ? '#fff' : '#D6D2C8'} strokeOpacity={earned ? 0.6 : 1} strokeWidth="2" />
+      {earned ? (
+        <>
+          <text x="50" y="56" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff" fontFamily="inherit">{code ?? '★'}</text>
+          <path d="M40 66 L47 72 L60 61" stroke="#fff" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+        </>
       ) : (
-        <g>
-          <circle cx="25" cy="42" r="2.2" fill="#2D2346" />
-          <circle cx="39" cy="42" r="2.2" fill="#2D2346" />
-          <path d="M27 49 Q32 53 37 49" stroke="#2D2346" strokeWidth="2" fill="none" strokeLinecap="round" />
-        </g>
+        <text x="50" y="57" textAnchor="middle" fontSize="20" fontWeight="700" fill="#A9A497" fontFamily="inherit">{code ?? '?'}</text>
       )}
     </svg>
   );
 }
 
-/** Zeshoekige sticker per beheerste bouwsteen. */
-export function HexSticker({ size = 96, color, label, earned }: { size?: number; color: string; label: string; earned: boolean }) {
+/** Honingraatcel als doel in Bijenvlucht. */
+export function HexCell({ size = 112, color, done }: { size?: number; color: string; done?: boolean }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = (Math.PI / 3) * i - Math.PI / 2;
     return `${50 + Math.cos(a) * 46},${50 + Math.sin(a) * 46}`;
   }).join(' ');
-  const inner = Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 3) * i - Math.PI / 2;
-    return `${50 + Math.cos(a) * 38},${50 + Math.sin(a) * 38}`;
-  }).join(' ');
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-label={label} role="img">
-      <polygon points={pts} fill={earned ? '#fff' : '#ECE7F5'} />
-      <polygon points={inner} fill={earned ? color : '#DDD6EA'} />
-      {earned ? (
-        <g transform="translate(50 46)">
-          <circle cx="-8" cy="-4" r="3.2" fill="#2D2346" />
-          <circle cx="8" cy="-4" r="3.2" fill="#2D2346" />
-          <path d="M-9 5 Q0 14 9 5" stroke="#2D2346" strokeWidth="3" fill="none" strokeLinecap="round" />
-        </g>
-      ) : (
-        <text x="50" y="58" textAnchor="middle" fontSize="26" fontWeight="800" fill="#B4AACB">?</text>
-      )}
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden>
+      <polygon points={pts} fill={done ? '#E3F4EC' : '#FFFFFF'} stroke={done ? 'var(--munt)' : color} strokeWidth="5" strokeLinejoin="round" />
+      {done && <path d="M38 74 L46 81 L62 69" stroke="var(--munt)" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
   );
 }

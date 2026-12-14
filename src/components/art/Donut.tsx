@@ -19,7 +19,7 @@ export function Donut({ size = 120, glaze = '#FF8FB3', toppings = [], face, seed
   const id = useId().replace(/:/g, '');
   const showFace = face ?? toppings.includes('gezichtje');
   const glazePath = useMemo(() => wavyRing(seed), [seed]);
-  const darkGlaze = glaze === '#7B4A2B';
+  const darkGlaze = glaze === '#6B3F25';
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden>
       <defs>

@@ -87,12 +87,12 @@ export function Placement({ onDone }: { onDone(): void }) {
       <div className="screen-pad center">
         <div className="lesson-panel center">
           <ZoemSays mood="nieuwsgierig" size={120}>
-            Hoi! Ik ben Zoem. Voordat we beginnen wil ik weten welke tafels je al kent. Het is geen toets met cijfers:
-            reken gewoon rustig wat je weet. Weet je het niet? Geen probleem, dan oefenen we dat samen.
+            Eerst een korte check: welke tafels ken je al? Je krijgt geen cijfer. Wat je al kent, sla je straks over;
+            wat nog lastig is, gaan we oefenen.
           </ZoemSays>
           <div className="lesson-actions">
             <button type="button" className="btn btn-primary btn-big" onClick={() => { setStarted(true); t0.current = performance.now(); }}>
-              Ik doe mee!
+              Start de check
             </button>
             <button type="button" className="btn" onClick={() => { setPlacementDone(); onDone(); }}>
               Overslaan, begin bij het begin
@@ -110,8 +110,8 @@ export function Placement({ onDone }: { onDone(): void }) {
         <div className="lesson-panel center">
           <ZoemSays mood="trots" size={120}>
             {startName
-              ? `Dank je wel! Nu weet ik waar we beginnen: bij de ${startName}. Alles wat je al kende, komt af en toe terug in de warming-up.`
-              : 'Wauw, je kent alle tafels al! Die blijven we af en toe herhalen, zodat je ze niet vergeet.'}
+              ? `Klaar. We beginnen bij de ${startName}. Wat je al kende, komt af en toe terug in de warming-up.`
+              : 'Je kent alle tafels al. Ze komen af en toe terug, zodat je ze niet vergeet.'}
           </ZoemSays>
           <button type="button" className="btn btn-primary btn-big" onClick={() => { setPlacementDone(); onDone(); }}>Naar huis</button>
         </div>
@@ -129,7 +129,7 @@ export function Placement({ onDone }: { onDone(): void }) {
           <ProblemView tokens={problem.tokens} input={input} />
         </div>
         <div className="item-help">
-          <ZoemSays mood="blij" size={70}>Reken rustig. Weet je het niet? Typ dan wat je denkt.</ZoemSays>
+          <ZoemSays mood="blij" size={70}>Weet je het niet zeker? Typ wat je denkt.</ZoemSays>
         </div>
         <div className="item-input">
           <Keypad value={input} onChange={setInput} onSubmit={submit} />

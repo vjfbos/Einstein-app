@@ -37,7 +37,7 @@ export function Home({ go }: { go(s: Screen): void }) {
     <div className="home">
       <header className="home-top">
         <div className="brand">
-          <Bee size={54} outfit={theme.beeOutfit} />
+          <Bee size={44} flap={false} />
           <span>Rekenbij</span>
         </div>
         <div className="home-top-right">
@@ -54,11 +54,11 @@ export function Home({ go }: { go(s: Screen): void }) {
 
       <section className="hero">
         <div className="hero-zoem">
-          <Bee size={190} mood={streak.practicedToday ? 'trots' : 'blij'} outfit={theme.beeOutfit} className="zoem-bob" />
+          <Bee size={170} mood={streak.practicedToday ? 'trots' : 'blij'} outfit={theme.beeOutfit} className="zoem-bob" />
         </div>
         <div className="hero-text">
-          <h1>Hoi {settings.childName}!</h1>
-          <p className="hero-greet">{streak.practicedToday ? 'Je hebt vandaag al geoefend. Supergoed! Je mag nog een keer.' : greeting}</p>
+          <h1>Hoi {settings.childName}</h1>
+          <p className="hero-greet">{streak.practicedToday ? 'Je hebt vandaag al geoefend. Nog een ronde mag altijd.' : greeting}</p>
           {block && (
             <p className="hero-plan">
               Vandaag: <strong>{block.name}</strong>
@@ -90,30 +90,30 @@ export function Home({ go }: { go(s: Screen): void }) {
         <p>
           {streak.current > 0 ? (
             <>
-              <strong>{streak.current} {streak.current === 1 ? 'dag' : 'dagen'}</strong> geoefend op rij
-              {streak.usingRestDay ? ' (gisteren was een rustdag, dat mag)' : ''}
+              <strong>{streak.current} {streak.current === 1 ? 'dag' : 'dagen'}</strong> op rij geoefend
+              {streak.usingRestDay ? ' (gisteren was een rustdag)' : ''}
             </>
           ) : (
-            'Elke dag een beetje oefenen maakt je brein sterker. Eén dagje overslaan mag.'
+            'Elke dag even oefenen werkt het best. Eén dag overslaan mag.'
           )}
         </p>
       </section>
 
       <nav className="tiles">
         <button type="button" className="tile" onClick={() => go('bakkerij')}>
-          <Donut size={92} glaze={theme.donutGlaze[1] ?? '#FF8FB3'} toppings={['spikkels']} face seed={3} />
+          <Donut size={84} glaze={theme.donutGlaze[1] ?? '#E86A8E'} toppings={['spikkels']} seed={3} />
           <span className="tile-title">Donutbakkerij</span>
-          <span className="tile-sub">{toDecorate > 0 ? `${toDecorate} om te versieren!` : `${cosmetics.donuts.length} donuts`}</span>
+          <span className="tile-sub">{toDecorate > 0 ? `${toDecorate} om te versieren` : `${cosmetics.donuts.length} in de vitrine`}</span>
         </button>
         <button type="button" className="tile" onClick={() => go('bijen')}>
-          <Bee size={100} look={{ body: '#F5B731', stripe: '#7A5CFA', wing: '#F4EDFF', extra: 'kroon' }} />
+          <Bee size={96} flap={false} look={{ body: '#F2B233', stripe: '#3B2F6B', wing: '#FFFFFF', extra: 'kroon' }} />
           <span className="tile-title">Bijenverzameling</span>
-          <span className="tile-sub">Wie woont er in je korf?</span>
+          <span className="tile-sub">Gewone en zeldzame bijen</span>
         </button>
         <button type="button" className="tile" onClick={() => go('stickers')}>
-          <HexSticker size={92} color="#5CCB9F" label="sticker" earned />
-          <span className="tile-title">Stickerboek</span>
-          <span className="tile-sub">Eén per bouwsteen</span>
+          <HexSticker size={84} color="#2FA37A" label="badge" code="T1" earned />
+          <span className="tile-title">Badges</span>
+          <span className="tile-sub">Eén per onderwerp dat je beheerst</span>
         </button>
       </nav>
     </div>

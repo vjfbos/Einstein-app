@@ -256,10 +256,10 @@ export function Session({ onExit }: { onExit(): void }) {
         {stage === 'intro' && (
           <div className="lesson-panel center">
             <ZoemSays mood="blij" size={110}>
-              Vandaag oefenen we <strong>{block.name.toLowerCase()}</strong>. Eerst een warming-up, dan {S.newLesson ? 'iets nieuws' : 'oefenen'}, dan een mix. En daarna mag je spelen!
+              Vandaag: <strong>{block.name.toLowerCase()}</strong>. Eerst een warming-up, dan {S.newLesson ? 'een korte uitleg' : 'oefenen'} en een mix. Daarna is er tijd voor het bijenspel.
             </ZoemSays>
             <button type="button" className="btn btn-primary btn-big" onClick={() => { activity(); setStage('les'); startSegment(0); }}>
-              Zoem, we gaan!
+              Beginnen
             </button>
           </div>
         )}
@@ -344,7 +344,7 @@ export function Session({ onExit }: { onExit(): void }) {
         {stage === 'klaar' && (
           <div className="lesson-panel center">
             <ZoemSays mood="trots" size={120}>
-              Wat een fijne sessie! Je verzamelde {score} honingdruppels. Tot morgen!
+              Sessie klaar. Je verzamelde {score} honingdruppels. Tot morgen.
             </ZoemSays>
             <button type="button" className="btn btn-primary btn-big" onClick={onExit}>Naar huis</button>
           </div>
@@ -355,8 +355,8 @@ export function Session({ onExit }: { onExit(): void }) {
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Pauze">
           <div className="overlay-card">
             <Bee size={150} mood="slapend" outfit={theme.beeOutfit} flap={false} />
-            <h2>{paused === 'stil' ? 'Zoem doet even een dutje' : 'Pauze'}</h2>
-            <p>{paused === 'stil' ? 'Het was even stil, dus de tijd staat stil. Ga je verder?' : 'De tijd staat stil. Neem rustig even pauze.'}</p>
+            <h2>{paused === 'stil' ? 'Even stil' : 'Pauze'}</h2>
+            <p>{paused === 'stil' ? 'Je deed twee minuten niets, dus de tijd is gestopt.' : 'De tijd staat stil zolang je pauze hebt.'}</p>
             <div className="overlay-actions">
               <button type="button" className="btn btn-primary btn-big" onClick={() => { activity(); setPaused(false); }}>
                 Verder
@@ -388,7 +388,7 @@ function Recap({ blockId, onDone }: { blockId: string; onDone(): void }) {
         <ArrayModel rows={a} cols={b} split={s.split} cell={24} />
       </div>
       <div className="lesson-actions">
-        <button type="button" className="btn btn-primary btn-big" onClick={onDone}>Ik weet het weer!</button>
+        <button type="button" className="btn btn-primary btn-big" onClick={onDone}>Verder</button>
       </div>
     </div>
   );
@@ -402,7 +402,7 @@ function MiniTip({ table, onDone }: { table: number; onDone(): void }) {
   return (
     <div className="lesson-panel">
       <ZoemSays mood="nieuwsgierig">
-        Zoem-tip! De tafel van {table} is nog een beetje lastig. Dat is normaal: daar groeit je brein van. Kijk: {s.hint}
+        Tip: de tafel van {table} gaat nog niet vanzelf. Dat is normaal; met deze strategie wordt hij makkelijker. {s.hint}
       </ZoemSays>
       <div className="model-stage">
         <ArrayModel key={a} rows={a} cols={table} split={s.split} cell={22} />
@@ -414,7 +414,7 @@ function MiniTip({ table, onDone }: { table: number; onDone(): void }) {
             {x}×
           </button>
         ))}
-        <button type="button" className="btn btn-primary" onClick={onDone}>Snap ik!</button>
+        <button type="button" className="btn btn-primary" onClick={onDone}>Duidelijk</button>
       </div>
     </div>
   );
@@ -435,17 +435,17 @@ function SessionSummary({
   return (
     <div className="lesson-panel center summary">
       <ZoemSays mood="trots" size={100}>
-        Les klaar! Je maakte <strong>{results.length} sommen</strong> met {blockName.toLowerCase()}.
-        {persisted > 0 ? ` En ${persisted} keer zette je door na een tip. Zo groeit je brein!` : ' Lekker gewerkt!'}
+        Les klaar. Je maakte <strong>{results.length} sommen</strong> met {blockName.toLowerCase()}.
+        {persisted > 0 ? ` ${persisted} keer zette je door na een tip: daar leer je het meest van.` : ' Goed gewerkt.'}
       </ZoemSays>
       <div className="summary-row">
         <div className="summary-tile">
           <div className="donut-row">
             {Array.from({ length: donuts }, (_, i) => (
-              <Donut key={i} size={84} plain={false} glaze="#FF8FB3" toppings={['spikkels']} face seed={i + 4} />
+              <Donut key={i} size={84} plain={false} glaze="#E86A8E" toppings={['spikkels']} seed={i + 4} />
             ))}
           </div>
-          <p>{donuts === 1 ? 'Je verdiende een donut!' : `Je verdiende ${donuts} donuts (eentje extra voor doorzetten)!`}</p>
+          <p>{donuts === 1 ? 'Je verdiende een donut.' : `Je verdiende ${donuts} donuts (één extra voor doorzetten).`}</p>
         </div>
         <div className="summary-tile">
           <p className="big-num">{good}</p>
@@ -464,12 +464,12 @@ function SessionSummary({
         {newStickers.length > 0 && (
           <div className="summary-tile">
             <p className="big-num">★</p>
-            <p>Nieuwe sticker: {newStickers.map((id) => BLOCK_BY_ID[id].short).join(', ')}!</p>
+            <p>Nieuwe badge: {newStickers.map((id) => BLOCK_BY_ID[id].short).join(', ')}</p>
           </div>
         )}
       </div>
       <button type="button" className="btn btn-primary btn-big" onClick={onPlay}>
-        Naar het bijenspel!
+        Door naar het bijenspel
       </button>
     </div>
   );

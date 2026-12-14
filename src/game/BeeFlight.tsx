@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Problem } from '../curriculum/types';
 import { Bee } from '../components/art/Bee';
-import { Flower } from '../components/art/Flower';
+import { HexCell } from '../components/art/Misc';
 import { ArrayModel } from '../components/ArrayModel';
 import { ZoemSays } from '../components/ZoemSays';
 import type { ProblemResult } from '../components/ItemPlayer';
@@ -158,7 +158,7 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
   const finishIfDone = (nextLanded: boolean[]) => {
     if (finished.current || !nextLanded.every(Boolean)) return;
     finished.current = true;
-    setMessage({ text: queen ? 'De koningin is blij! Je verdient een zeldzaam bijtje.' : pick(PRAISE), mood: 'trots' });
+    setMessage({ text: queen ? 'Koninginnenronde gehaald. Er komt een zeldzame bij in je verzameling.' : pick(PRAISE), mood: 'trots' });
     setTimeout(() => {
       onDone(
         problems.map((problem, i) => {
@@ -213,7 +213,7 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
       setLanded(nl);
       setHappy((h) => [...h, flowerIdx]);
       setExplain(null);
-      setMessage({ text: pick(['Zoem! Geland.', 'Ja! Die past.', 'Goed zo!', 'Precies goed!']), mood: 'blij' });
+      setMessage({ text: pick(['Klopt.', 'Goed.', 'Precies.', 'Netjes.']), mood: 'blij' });
       finishIfDone(nl);
       return;
     }
@@ -227,9 +227,9 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
     const label = `bij ${mode === 'erbij' ? beeValues[beeIdx] : beeIdx + 1}`;
     if (w[probIdx] >= 2) {
       setExplain(probIdx);
-      setMessage({ text: `Kijk, zo werkt ${prob.text.replace('?', '…')}: ${prob.steps.join(' → ')}`, mood: 'denkend' });
+      setMessage({ text: `Zo reken je ${prob.text.replace(' = ?', '').replace('?', '…')} uit: ${prob.steps.join(' → ')}`, mood: 'denkend' });
     } else if (mode === 'bijen') {
-      setMessage({ text: `Zoem… deze bloem past niet bij ${label}. ${prob.hint}`, mood: 'nieuwsgierig' });
+      setMessage({ text: `Dat vakje hoort niet bij ${label}. ${prob.hint}`, mood: 'nieuwsgierig' });
     } else {
       setMessage({ text: `${label} past hier niet. ${prob.hint}`, mood: 'nieuwsgierig' });
     }
@@ -283,7 +283,7 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
 
   const onFlowerTap = (j: number) => {
     if (selected === null) {
-      setMessage({ text: mode === 'bijen' ? 'Pak eerst een bijtje: sleep het hierheen, of tik het aan.' : 'Welke bij hoort erbij? Pak eerst een bijtje.', mood: 'blij' });
+      setMessage({ text: mode === 'bijen' ? 'Kies eerst een bij: sleep hem hierheen, of tik hem aan.' : 'Welke bij hoort erbij? Kies eerst een bij.', mood: 'blij' });
       return;
     }
     tryDrop(selected, j);
@@ -292,9 +292,9 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
   const intro =
     mode === 'bijen'
       ? queen
-        ? 'De koningin heeft een lastige som! Breng haar naar de goede bloem.'
-        : 'Sleep elk bijtje naar de bloem met het goede antwoord.'
-      : 'Welke bij hoort erbij? Sleep het goede bijtje naar de bloem.';
+        ? 'Koninginnenronde: één lastige som. Breng de koningin naar het goede vakje.'
+        : 'Sleep elke bij naar het vakje met de uitkomst van zijn som.'
+      : 'Welke bij hoort erbij? Het getal op de bij maakt de som compleet.';
 
   const explainProb = explain !== null ? problems[explain] : null;
   const glowFlower = explain !== null ? flowers.findIndex((f) => f.problemIdx === explain) : -1;
@@ -327,7 +327,7 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
               tabIndex={0}
             >
               <div className="bee-tag">{mode === 'bijen' ? (queen ? 'koningin' : `bij ${i + 1}`) : `bij ${beeValues[i]}`}</div>
-              <Bee size={queen ? 112 : 96} mood={isLanded ? 'trots' : selected === i ? 'nieuwsgierig' : 'blij'} outfit={theme.beeOutfit} look={queen ? { body: '#F5B731', stripe: '#7A5CFA', wing: '#F4EDFF', extra: 'kroon' } : undefined} />
+              <Bee size={queen ? 112 : 96} mood={isLanded ? 'trots' : selected === i ? 'nieuwsgierig' : 'blij'} outfit={theme.beeOutfit} look={queen ? { body: '#F2B233', stripe: '#3B2F6B', wing: '#FFFFFF', extra: 'kroon' } : undefined} />
               {mode === 'bijen' && (
                 <div className="bee-sign">
                   {p.a} × {p.b}
@@ -351,9 +351,9 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
               }}
               className={`flower-target ${done ? 'flower-done' : ''} ${glowFlower === j ? 'flower-glow' : ''}`}
               onClick={() => onFlowerTap(j)}
-              aria-label={mode === 'bijen' ? `bloem ${f.value}` : `bloem ${prob?.text}`}
+              aria-label={mode === 'bijen' ? `vakje ${f.value}` : `vakje ${prob?.text}`}
             >
-              <Flower size={mode === 'erbij' ? 110 : 108} kind={theme.flower.kind} petal={color} center={theme.flower.center} happy={done} />
+              <HexCell size={mode === 'erbij' ? 150 : 116} color={color} done={done} />
               <span className={`flower-label ${mode === 'erbij' ? 'flower-label-sum' : ''}`}>
                 {mode === 'bijen' ? (
                   f.value

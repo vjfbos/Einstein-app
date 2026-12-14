@@ -1,6 +1,6 @@
 # Rekenbij: plan (stap 1, ter goedkeuring)
 
-Een rekenoefen-app voor Jolie (10 jaar, groep 7) op de iPad. Werktitel: **Rekenbij**. "Bij" is
+Een rekenoefen-app voor Jolie (11 jaar, groep 7) op de iPad. Werktitel: **Rekenbij**. "Bij" is
 tegelijk het bijtje en "erbij", en het past bij de huisstijl.
 
 Dit document bevat:
@@ -297,7 +297,7 @@ makkelijk.
 uitkomsten. Jolie pakt een bijtje (zodra ze het aanraakt, stopt het met vliegen) en sleept het naar de juiste
 bloem.
 
-- **Goed:** de bij landt, er komt een stuifmeelwolkje en een vrolijk "zoem!", en de bloem krijgt een smiley.
+- **Goed:** de bij landt, er komt een stuifmeelwolkje en het vakje kleurt groen met een ✓.
   Het honingpotje vult zich. Op de bloem staat daarna "bij 3 woont hier".
 - **Fout:** de bij vliegt vriendelijk terug ("Zoem… deze bloem past niet. Kijk nog eens!"). Bij de tweede keer
   toont de bij het model, bijvoorbeeld 7 rijtjes van 8 honingdruppels.
@@ -354,43 +354,43 @@ Na de les kiest Jolie uit (eerst één, later meer):
 
 ### Moodboard (beschrijving)
 
-Een warme, zonnige **imkerij met een bakkerijtje**. Denk aan zachte vormen van gelaagd papier, met een
-beetje diepte door ronde schaduwen. Honingraten als vast patroon, glimmend donutglazuur en bijtjes die
-rondzoemen en dingen meebrengen. Speels, maar verzorgd en niet druk: per scherm valt hooguit één ding op.
-Er is veel ruimte rond de som, want de som is de hoofdrolspeler.
+> Bijgesteld: Jolie is 11. De stijl is daarom **strak en volwassen**, niet kinderachtig. Denk aan een goede
+> app voor tieners en volwassenen (rustige vlakken, veel wit, één accentkleur), met bijen, honingraten en
+> donuts als herkenbaar motief in plaats van als stripfiguren.
 
-- **Vormen:** zeshoeken (raten), cirkels (donuts, smileys) en bloemen. Ruime afrondingen (16–28 px).
-  Geen harde lijnen.
+- **Vormen:** zeshoeken (raten) als vast motief, cirkels (donuts). Afrondingen 14–24 px. Dunne
+  1 px-randen en zachte, lage schaduwen, geen "3D-knoppen".
 - **Personages** (allemaal eigen SVG):
-  - **Zoem:** de hoofdbij en gids, met grote ogen en een zichtbare smiley-mond. Zoem heeft vijf emoties:
-    blij, nieuwsgierig, denkend, trots en slapend.
-  - **De Donuts:** donuts met een gezichtje. Ze zijn het model voor breuken en de beloning. Glazuur en
-    toppings wisselen.
-  - **Smileys:** overal als feedback: de zon, de bloemen en het honingpotje lachen mee als iets lukt.
-  - **De zwerm:** bijtjes met verschillende vormen en kleuren, en per seizoen een andere outfit.
-- **Licht:** elk scherm heeft één lichtbron linksboven, zachte schaduwen en een "gloed" bij succes.
+  - **Zoem:** de gids, als strak icoon (ronde kop, eenvoudig wit gezicht, geen blosjes).
+  - **De Donuts:** strak glazuur en toppings; een gezichtje is alleen een optionele topping.
+  - **Smiley:** één vlakke, ingetogen smiley als bevestiging bij een goed antwoord. Geen lachende zonnen,
+    bloemen of honingpotten.
+  - **De zwerm:** bijen met eigen kleuren en per seizoen een outfit (muts, krans, zonnehoed).
+- **Doelen in het bijenspel** zijn honingraatvakjes in plaats van bloemen met gezichten.
+- **Toon:** kort en volwassen ("Klopt.", "Nog niet.", "Kijk nog eens."), zonder uitroeptekens en
+  verkleinwoorden.
 
 ### Kleur (basistokens, per thema te overschrijven)
 
 | Token | Basis | Gebruik |
 |---|---|---|
-| `--honing` | `#F5B731` | primaire accentkleur, knoppen, bijtjes |
-| `--inkt` | `#2D2346` | tekst (diep pruim in plaats van zwart, prettiger voor de ogen) |
-| `--room` | `#FFF8EA` | achtergrond van kaarten |
-| `--glazuur` | `#FF8FB3` | donuts en tweede accent |
-| `--munt` | `#5CCB9F` | goed antwoord (altijd met een smiley en een ✓-vorm, niet alleen kleur) |
-| `--abrikoos` | `#FF9F5A` | "nog niet": zacht en warm, **nooit rood** |
-| `--lucht` | `#8FD3FF` | achtergrond en info |
+| `--honing` | `#F2B233` | primaire accentkleur, knoppen, bijen |
+| `--inkt` | `#1F2433` | tekst (diep inktblauw) |
+| `--room` | `#F6F4EF` | rustige vlakken |
+| `--glazuur` | `#E86A8E` | donuts en tweede accent |
+| `--munt` | `#2FA37A` | goed antwoord (altijd met een ✓-vorm, niet alleen kleur) |
+| `--abrikoos` | `#E9894A` | "nog niet": warm, **nooit rood** |
+| `--lucht` | `#6FA8DC` | achtergrond en info |
+| `--accent2` | `#4F5BD5` | focus en selectie |
 
 Contrast: tekst op de achtergrond is minstens WCAG AA (4,5 : 1). Getallen in sommen halen AAA.
 
 ### Typografie
 
-- **Lettertype:** *Nunito*, rond en goed leesbaar. Het wordt meegeleverd in de app (via `@fontsource`, open
-  licentie), dus het werkt offline en zonder externe server.
+- **Lettertype:** *Figtree*, een strakke, moderne schreefloze letter. Meegeleverd via `@fontsource`
+  (open licentie), dus offline en zonder externe server.
 - **Cijfers:** tabulaire cijfers (`font-variant-numeric: tabular-nums`), zodat kolommen recht staan.
-- **Groottes (iPad):** som 44–56 px, antwoordvak 48 px, knoppen 22 px, gewone tekst 20 px, klein 16 px
-  (nooit kleiner).
+- **Groottes (iPad):** som 44–58 px, knoppen 18–22 px, gewone tekst 19 px, klein 13–16 px.
 - **Breuken** worden altijd verticaal getoond (teller boven de streep), nooit als "3/4" in de som.
 - **Grote getallen** krijgen een punt als scheidingsteken (1.000.000), en kommagetallen een komma (0,25).
 

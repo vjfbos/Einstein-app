@@ -17,7 +17,7 @@ const sizes = [
 for (const [name, size, pad] of sizes) {
   await page.setViewportSize({ width: size, height: size });
   const inner = Math.round(size * (1 - pad * 2));
-  await page.setContent(`<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:linear-gradient(180deg,#FFE7A3,#F5B731)">
+  await page.setContent(`<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:#FCEFCF">
     <div style="width:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" `)}</div></body></html>`);
   await page.screenshot({ path: new URL(`../public/icons/${name}`, import.meta.url).pathname });
 }

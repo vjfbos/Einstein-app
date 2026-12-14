@@ -98,7 +98,7 @@ export const TOPPINGS: Topping[] = [
   { id: 'bloesem', name: 'Bloesem', needDonuts: 0, month: 3 },
 ];
 
-export const GLAZES = ['#FF8FB3', '#7B4A2B', '#FFFFFF', '#F5B731', '#8FD3FF', '#C9B6FF', '#5CCB9F', '#E8466B'];
+export const GLAZES = ['#E86A8E', '#6B3F25', '#FFFFFF', '#F2B233', '#6FA8DC', '#B9A6F0', '#2FA37A', '#C8374A'];
 
 export interface DecoratedDonut {
   id: string;

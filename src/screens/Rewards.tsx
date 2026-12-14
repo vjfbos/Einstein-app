@@ -34,7 +34,7 @@ export function Bakery({ onBack }: { onBack(): void }) {
   const toDecorate = Math.max(0, earned - cosmetics.donuts.length);
   const month = new Date().getMonth() + 1;
   const [glaze, setGlaze] = useState(theme.donutGlaze[0] ?? GLAZES[0]);
-  const [toppings, setToppings] = useState<string[]>(['gezichtje']);
+  const [toppings, setToppings] = useState<string[]>([]);
   const [seed] = useState(() => Math.floor(Math.random() * 1000));
   const glazes = [...new Set([...theme.donutGlaze, ...GLAZES])];
 
@@ -46,7 +46,7 @@ export function Bakery({ onBack }: { onBack(): void }) {
   const bake = () => {
     sfx.fanfare();
     updateCosmetics({ donuts: [...cosmetics.donuts, { id: uid(), ts: Date.now(), glaze, toppings, }] });
-    setToppings(['gezichtje']);
+    setToppings([]);
   };
 
   return (
@@ -78,12 +78,12 @@ export function Bakery({ onBack }: { onBack(): void }) {
                 );
               })}
             </div>
-            <button type="button" className="btn btn-primary btn-big" onClick={bake}>In de vitrine!</button>
+            <button type="button" className="btn btn-primary btn-big" onClick={bake}>In de vitrine</button>
           </div>
         </div>
       ) : (
         <ZoemSays mood="blij">
-          {earned === 0 ? 'Maak een sessie af en verdien je eerste donut. Die mag je hier versieren!' : 'Alle donuts zijn versierd. Na je volgende sessie bak je er weer een!'}
+          {earned === 0 ? 'Maak een sessie af en verdien je eerste donut. Die versier je hier.' : 'Alle donuts zijn versierd. Na je volgende sessie bak je er weer een.'}
         </ZoemSays>
       )}
       {cosmetics.donuts.length > 0 && (
@@ -116,14 +116,14 @@ export function Collection({ onBack }: { onBack(): void }) {
   return (
     <div className="page">
       <TopBar title="Bijenverzameling" onBack={onBack} />
-      <p className="page-intro">{earned.size} van de {BEES.length} bijtjes wonen al in je korf.</p>
+      <p className="page-intro">{earned.size} van de {BEES.length} bijen verzameld</p>
       <div className="bee-grid">
         {BEES.map((b) => {
           const has = earned.has(b.id);
           return (
             <div key={b.id} className={`bee-card ${has ? '' : 'is-locked'} ${b.rare ? 'is-rare' : ''}`}>
-              {has && !seenAtOpen.has(b.id) && <span className="badge-new">Nieuw!</span>}
-              <div className="bee-card-art">{has ? <Bee size={110} look={b.look} /> : <Bee size={110} look={{ body: '#DDD6EA', stripe: '#C2B8D6', wing: '#F1EEF6' }} flap={false} mood="slapend" />}</div>
+              {has && !seenAtOpen.has(b.id) && <span className="badge-new">Nieuw</span>}
+              <div className="bee-card-art">{has ? <Bee size={110} look={b.look} /> : <Bee size={110} look={{ body: '#E4E1DA', stripe: '#C9C5BB', wing: '#F4F2EE' }} flap={false} mood="slapend" />}</div>
               <strong>{has ? b.name : '???'}</strong>
               <small>{b.how}</small>
               {b.rare && <span className="rare-tag">zeldzaam</span>}
@@ -140,7 +140,7 @@ export function Stickers({ onBack }: { onBack(): void }) {
   const progress = useProgress();
   return (
     <div className="page">
-      <TopBar title="Stickerboek" onBack={onBack} />
+      <TopBar title="Badges" onBack={onBack} />
       {DOMAINS.map((d) => {
         const blocks = BLOCKS.filter((b) => b.domain === d.id);
         return (
@@ -152,7 +152,7 @@ export function Stickers({ onBack }: { onBack(): void }) {
                 const has = p?.everMastered;
                 return (
                   <div key={b.id} className="sticker">
-                    <HexSticker size={84} color={b.sticker.color} label={b.name} earned={!!has} />
+                    <HexSticker size={84} color={b.sticker.color} label={b.name} code={b.id} earned={!!has} />
                     <small>{b.short}</small>
                     {!has && p && p.phase !== 'locked' && b.generator && (
                       <span className="mini-progress"><span style={{ width: `${Math.round(p.readiness * 100)}%` }} /></span>

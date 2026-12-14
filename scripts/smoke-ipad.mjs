@@ -67,7 +67,7 @@ async function playFlight() {
       const ans = Number(m[1]) * Number(m[2]);
       if (wrongDone.flight < 2) {
         // Bewust een foute bloem, om de hint (en daarna de uitleg) te zien
-        const wrong = page.locator(`.flower-target:not(.flower-done):not([aria-label="bloem ${ans}"])`).first();
+        const wrong = page.locator(`.flower-target:not(.flower-done):not([aria-label="vakje ${ans}"])`).first();
         if ((await wrong.count()) > 0) {
           await dragTo(bee, wrong);
           await page.clock.runFor(700);
@@ -76,12 +76,12 @@ async function playFlight() {
           continue;
         }
       }
-      flower = page.locator(`.flower-target[aria-label="bloem ${ans}"]`);
+      flower = page.locator(`.flower-target[aria-label="vakje ${ans}"]`);
     } else {
       const v = Number(label.replace('bij ', ''));
       const labels = await page.locator('.flower-target:not(.flower-done)').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
       const idx = labels.findIndex((l) => {
-        const m = l.match(/bloem (\d+) × \? = (\d+)/);
+        const m = l.match(/vakje (\d+) × \? = (\d+)/);
         return m && Number(m[2]) / Number(m[1]) === v;
       });
       flower = page.locator('.flower-target:not(.flower-done)').nth(idx);
@@ -150,25 +150,25 @@ async function playLesson() {
 async function runSession() {
   await page.click('button:has-text("Start je sessie")');
   await shot('sessie-intro');
-  await page.click('button:has-text("Zoem, we gaan!")');
+  await page.click('button:has-text("Beginnen")');
   for (let step = 0; step < 400; step++) {
     if (await page.locator('.lesson-steps').count()) {
       await playLesson();
       continue;
     }
-    if (await page.locator('button:has-text("Ik weet het weer!")').count()) {
+    if (await page.locator('button:has-text("Verder")').count()) {
       await shot('weet-je-nog');
-      await page.click('button:has-text("Ik weet het weer!")');
+      await page.click('button:has-text("Verder")');
       continue;
     }
-    if (await page.locator('button:has-text("Snap ik!")').count()) {
+    if (await page.locator('button:has-text("Duidelijk")').count()) {
       await shot('mini-les-zoemtip');
-      await page.click('button:has-text("Snap ik!")');
+      await page.click('button:has-text("Duidelijk")');
       continue;
     }
-    if (await page.locator('button:has-text("Naar het bijenspel!")').count()) {
+    if (await page.locator('button:has-text("Door naar het bijenspel")').count()) {
       await shot('sessie-samenvatting');
-      await page.click('button:has-text("Naar het bijenspel!")');
+      await page.click('button:has-text("Door naar het bijenspel")');
       // beloningsspel: een paar rondes, dan de tijd laten verstrijken
       for (let r = 0; r < 6; r++) {
         if (r === 0) await shot('beloningsspel');
@@ -210,9 +210,9 @@ async function main() {
     const sh = (s) => shot(pfx(s));
 
     // Instaptoets
-    await page.waitForSelector('text=Ik doe mee!');
+    await page.waitForSelector('text=Start de check');
     await sh('instaptoets-start');
-    await page.click('text=Ik doe mee!');
+    await page.click('text=Start de check');
     for (let i = 0; i < 4; i++) await typeNumber(await solveVisible());
     await sh('instaptoets-som');
     // T2: één fout → hier beginnen
@@ -239,15 +239,15 @@ async function main() {
       await page.click('.topping:has-text("Spikkels")');
       await page.click('.topping:has-text("Sneeuwvlokjes")');
       await sh('donutbakkerij');
-      await page.click('button:has-text("In de vitrine!")');
+      await page.click('button:has-text("In de vitrine")');
       await page.clock.runFor(300);
       await sh('donutbakkerij-vitrine');
       await page.click('button:has-text("Terug")');
       await page.click('.tile:has-text("Bijenverzameling")');
       await sh('bijenverzameling');
       await page.click('button:has-text("Terug")');
-      await page.click('.tile:has-text("Stickerboek")');
-      await sh('stickerboek');
+      await page.click('.tile:has-text("Badges")');
+      await sh('badges');
       await page.click('button:has-text("Terug")');
 
       // Ouderportaal
@@ -268,12 +268,12 @@ async function main() {
       // Herladen: voortgang moet bewaard zijn (IndexedDB)
       await page.reload();
       await page.clock.runFor(800);
-      const persisted = await page.locator('text=Hoi Jolie!').count();
+      const persisted = await page.locator('text=Hoi Jolie').count();
       if (!persisted) errors.push('Na herladen niet op het beginscherm: opslag werkt niet?');
       await sh('home-na-herladen');
     } else {
       await page.click('button:has-text("Start je sessie")');
-      await page.click('button:has-text("Zoem, we gaan!")');
+      await page.click('button:has-text("Beginnen")');
       await page.clock.runFor(500);
       const prev = shot;
       shot = (s, f) => prev(pfx(s), f);

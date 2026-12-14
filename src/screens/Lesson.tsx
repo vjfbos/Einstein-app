@@ -48,7 +48,7 @@ function Concreet({ block, table, onNext }: { block: Block; table: number; onNex
   const strategy = block.lesson!.strategy;
   const text =
     groups === 1
-      ? `Op deze bloem zitten ${size} bijtjes. Tik op "Nog een bloem erbij".`
+      ? `Op deze bloem zitten ${size} bijen. Zet er steeds een bloem bij en kijk hoe het totaal groeit.`
       : groups < max
         ? `${groups} bloemen met elk ${size} bijtjes. Dat is ${groups} × ${size} = ${groups * size}. Nog een erbij?`
         : strategy === 'splitsen'
