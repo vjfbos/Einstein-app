@@ -341,7 +341,6 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
         {flowers.map((f, j) => {
           const prob = f.problemIdx !== null ? problems[f.problemIdx] : null;
           const done = happy.includes(j);
-          const color = theme.flower.petals[j % theme.flower.petals.length];
           return (
             <button
               key={f.key}
@@ -353,7 +352,7 @@ export function BeeFlight({ problems, mode, onDone, onActivity, extraFlowers = [
               onClick={() => onFlowerTap(j)}
               aria-label={mode === 'bijen' ? `vakje ${f.value}` : `vakje ${prob?.text}`}
             >
-              <HexCell size={mode === 'erbij' ? 150 : 116} color={color} done={done} />
+              <HexCell size={mode === 'erbij' ? 150 : 124} done={done} />
               <span className={`flower-label ${mode === 'erbij' ? 'flower-label-sum' : ''}`}>
                 {mode === 'bijen' ? (
                   f.value

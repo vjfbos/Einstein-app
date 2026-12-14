@@ -58,14 +58,14 @@ export function HexSticker({ size = 96, color, label, code, earned }: { size?: n
 }
 
 /** Honingraatcel als doel in Bijenvlucht. */
-export function HexCell({ size = 112, color, done }: { size?: number; color: string; done?: boolean }) {
+export function HexCell({ size = 112, color, done }: { size?: number; color?: string; done?: boolean }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = (Math.PI / 3) * i - Math.PI / 2;
     return `${50 + Math.cos(a) * 46},${50 + Math.sin(a) * 46}`;
   }).join(' ');
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden>
-      <polygon points={pts} fill={done ? '#E3F4EC' : '#FFFFFF'} stroke={done ? 'var(--munt)' : color} strokeWidth="5" strokeLinejoin="round" />
+      <polygon points={pts} fill={done ? '#E3F4EC' : '#FFFFFF'} stroke={done ? 'var(--munt)' : color ?? 'var(--honing)'} strokeWidth="4" strokeLinejoin="round" />
       {done && <path d="M38 74 L46 81 L62 69" stroke="var(--munt)" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
   );

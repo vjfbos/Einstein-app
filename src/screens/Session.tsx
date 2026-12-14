@@ -284,7 +284,6 @@ export function Session({ onExit }: { onExit(): void }) {
 
         {stage === 'les' && seg.kind !== 'uitleg' && item && (
           <>
-            <div className="seg-title">{seg.title}</div>
             {item.mode === 'bijen' || item.mode === 'erbij' ? (
               <BeeFlight
                 key={item.problems.map((p) => p.key).join('|')}
@@ -318,7 +317,7 @@ export function Session({ onExit }: { onExit(): void }) {
           <SessionSummary
             results={results}
             donuts={donuts}
-            blockName={block.short}
+            blockName={block.name}
             onPlay={startReward}
             beesBefore={S.beesBefore}
             stickersBefore={S.stickersBefore}
@@ -435,7 +434,8 @@ function SessionSummary({
   return (
     <div className="lesson-panel center summary">
       <ZoemSays mood="trots" size={100}>
-        Les klaar. Je maakte <strong>{results.length} sommen</strong> met {blockName.toLowerCase()}.
+        <span className="panel-title">Les klaar</span>
+        Je maakte <strong>{results.length} sommen</strong> met de {blockName.toLowerCase()}.
         {persisted > 0 ? ` ${persisted} keer zette je door na een tip: daar leer je het meest van.` : ' Goed gewerkt.'}
       </ZoemSays>
       <div className="summary-row">

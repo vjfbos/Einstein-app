@@ -41,7 +41,6 @@ export function Home({ go }: { go(s: Screen): void }) {
           <span>Rekenbij</span>
         </div>
         <div className="home-top-right">
-          <span className="theme-chip">{theme.name}</span>
           <button type="button" className="btn btn-quiet" onClick={() => go('ouders')} aria-label="Voor ouders">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
               <rect x="5" y="10" width="14" height="10" rx="2.5" fill="currentColor" />

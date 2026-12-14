@@ -112,7 +112,7 @@ export function ItemPlayer({ problem, mode, guided, retry, onDone, onActivity }:
         )}
         {showModel && model && (
           <div className="model-card">
-            <ArrayModel rows={model.rows} cols={model.cols} split={phase === 'explain' || guided ? model.split : undefined} labels={phase === 'explain'} cell={model.rows * model.cols > 60 ? 20 : 24} />
+            <ArrayModel rows={model.rows} cols={model.cols} split={phase === 'explain' || guided ? model.split : undefined} labels={phase === 'explain'} cell={model.rows * model.cols > 60 ? 24 : 30} />
           </div>
         )}
       </div>

@@ -124,7 +124,7 @@ function Schematisch({ block, table, onNext, onActivity }: { block: Block; table
     <div className="lesson-panel">
       <ZoemSays mood="denkend">{explanation}</ZoemSays>
       <div className="model-stage">
-        <ArrayModel rows={r} cols={c} split={split} key={`${r}x${c}`} cell={r * c > 60 ? 22 : 28} />
+        <ArrayModel rows={r} cols={c} split={split} key={`${r}x${c}`} cell={r * c > 60 ? 30 : 40} />
       </div>
       <div className="lesson-actions">
         <button type="button" className="btn btn-round" onClick={() => change(-1)} aria-label="Eén rij minder">−</button>

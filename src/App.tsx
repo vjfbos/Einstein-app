@@ -57,7 +57,7 @@ export function App() {
           )}
         </svg>
       </button>
-      <div className="app-content">
+      <div className="app-content" key={!placementDone && screen !== 'ouders' ? 'check' : screen}>
         {!ready ? (
           <div className="loading"><Bee size={120} /></div>
         ) : !placementDone && screen !== 'ouders' ? (
