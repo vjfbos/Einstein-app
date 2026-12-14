@@ -3,7 +3,8 @@ import { BLOCKS, DOMAINS } from '../curriculum/blocks';
 import { totalDonuts } from '../engine/progress';
 import { BEES, GLAZES, TOPPINGS, earnedBees, rewardStats, toppingAvailable } from '../engine/rewards';
 import { uid } from '../lib/rng';
-import { useApp } from '../store/app';
+import { GAME_BOX_SIZE, useApp } from '../store/app';
+import { CHOOSE_AFTER, GAMES, GAME_BY_ID, GameIcon, bestScores, gamesPlayed } from '../games';
 import { useProgress, useTheme } from '../hooks';
 import { Bee } from '../components/art/Bee';
 import { Donut } from '../components/art/Donut';
@@ -164,6 +165,62 @@ export function Stickers({ onBack }: { onBack(): void }) {
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/** Spelletjesdoos: de spelletjes die Jolie zelf bewaarde (max. 13). */
+export function GameBoxPage({ onBack }: { onBack(): void }) {
+  const events = useApp((s) => s.events);
+  const box = useApp((s) => s.cosmetics.gameBox);
+  const updateCosmetics = useApp((s) => s.updateCosmetics);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const played = gamesPlayed(events);
+  const best = useMemo(() => bestScores(events), [events]);
+  const tried = new Set(events.filter((e) => e.type === 'game').map((e) => (e as { gameId: string }).gameId));
+
+  return (
+    <div className="page">
+      <TopBar title="Spelletjesdoos" onBack={onBack} />
+      <p className="page-intro">
+        {box.length} van de {GAME_BOX_SIZE} plekken gevuld · {tried.size} van de {GAMES.length} spelletjes ontdekt
+      </p>
+      <section className="pp-section box-page">
+        <p className="pp-note">
+          {played >= CHOOSE_AFTER
+            ? 'Na je les mag je kiezen: het nieuwe spel van vandaag of een spel uit je doos.'
+            : `Na elke les speel je een ander spel. Vind je het leuk, bewaar het dan hier. Na nog ${CHOOSE_AFTER - played} ${CHOOSE_AFTER - played === 1 ? 'spelletje' : 'spelletjes'} mag je ook zelf kiezen uit je doos.`}
+        </p>
+        <div className="box-slots">
+          {Array.from({ length: GAME_BOX_SIZE }, (_, i) => {
+            const id = box[i];
+            const g = id ? GAME_BY_ID[id] : null;
+            if (!g)
+              return (
+                <div key={i} className="box-slot is-empty" aria-label="Lege plek">
+                  <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden>
+                    <rect x="4" y="4" width="92" height="92" rx="22" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="8 8" />
+                  </svg>
+                </div>
+              );
+            return (
+              <div key={id} className="box-slot">
+                <GameIcon id={id} size={80} />
+                <strong>{g.name}</strong>
+                <small>{best[id] !== undefined ? `Beste: ${best[id]} ${g.unit}` : g.tagline}</small>
+                {confirm === id ? (
+                  <span className="box-confirm">
+                    <button type="button" className="btn btn-danger" onClick={() => { updateCosmetics({ gameBox: box.filter((x) => x !== id) }); setConfirm(null); }}>Weggooien</button>
+                    <button type="button" className="btn" onClick={() => setConfirm(null)}>Houden</button>
+                  </span>
+                ) : (
+                  <button type="button" className="btn btn-quiet box-toss" onClick={() => setConfirm(id)}>Weggooien…</button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

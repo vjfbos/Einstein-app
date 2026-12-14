@@ -496,3 +496,16 @@ schelpen), augustus *Kampeerzomer* (vuurvliegjes), september *Schoolbel* (rugzak
 | **3e** | Sync (Netlify Functions en Blobs), het uitgebreide ouderportaal (trends, focusmodus, moeilijkheid bijsturen, reset) en deployment-uitleg |
 
 Na elke stap volgt een korte samenvatting met wat er af is en wat de volgende stap is.
+
+
+## Aanpassing na de MVP (wensen van Jolie)
+
+- **Beloning = echt spel, geen rekenspel.** Elke dag een ander spelletje (15 eigen spellen, zie README). Eerst komen
+  alle nieuwe spellen een keer langs, daarna het spel dat het langst geleden is; nooit twee dagen hetzelfde.
+- **Spelletjesdoos** (max. 13): na een spel kan ze het bewaren. Vol? Dan eerst één weggooien. Na 10 gespeelde
+  spelletjes kiest ze bij de beloning zelf: het nieuwe spel van vandaag of een spel uit haar doos.
+- **Bijen én smileys:** de oefenvormen wisselen af tussen Bijenvlucht en Smileys (de smiley met het goede antwoord
+  aantikken), naast intikken en kiezen.
+- **Geslaagd:** een beheerst onderdeel wordt direct gevierd ("Geslaagd! Tafels van 3 en 4"), met badge.
+- **Extra oefening zichtbaar maken:** een licht oefenlijstje met concrete sommen (nooit "je bent zwak in…"),
+  plus "van de lijst af" zodat vooruitgang zichtbaar is. Ouders kunnen het uitzetten.

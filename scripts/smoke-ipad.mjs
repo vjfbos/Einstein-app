@@ -51,7 +51,7 @@ async function dragTo(from, to) {
   await page.mouse.up();
 }
 
-let wrongDone = { keypad: 0, flight: 0, choice: 0 };
+let wrongDone = { keypad: 0, flight: 0, choice: 0, smiley: 0 };
 
 async function playFlight() {
   const mode = (await page.locator('.flower-label-sum').count()) > 0 ? 'erbij' : 'bijen';
@@ -92,7 +92,39 @@ async function playFlight() {
   await page.clock.runFor(1500);
 }
 
+async function playSmileys() {
+  await shot('smileys');
+  for (let guard = 0; guard < 8; guard++) {
+    const txt = await page.locator('.smileys-sum-text').textContent().catch(() => null);
+    if (!txt) break;
+    const m = txt.match(/(\d+|…) × (\d+|…) = (\d+|…)/);
+    if (!m) break;
+    const [a, b, c] = [m[1], m[2], m[3]];
+    const ans = c === '…' ? Number(a) * Number(b) : a === '…' ? Number(c) / Number(b) : Number(c) / Number(a);
+    if (wrongDone.smiley < 2) {
+      const wrong = page.locator(`.smiley-btn:not(.is-gone):not([aria-label="smiley ${ans}"])`).first();
+      if (await wrong.count()) {
+        await wrong.click({ force: true });
+        wrongDone.smiley++;
+        await page.clock.runFor(400);
+        await shot(wrongDone.smiley === 1 ? 'smileys-hint' : 'smileys-uitleg');
+      }
+    }
+    const target = page.locator(`.smiley-btn:not(.is-gone)[aria-label="smiley ${ans}"]`);
+    if (!(await target.count())) {
+      await page.clock.runFor(1500);
+      if (!(await page.locator('.smileys').count())) break;
+      continue;
+    }
+    await target.first().click({ force: true });
+    await page.clock.runFor(1800);
+    if (!(await page.locator('.smileys').count())) break;
+  }
+  await page.clock.runFor(1500);
+}
+
 async function playItem() {
+  if (await page.locator('.smileys').count()) return playSmileys();
   if (await page.locator('.flight').count()) return playFlight();
   if (await page.locator('.honeycomb').count()) {
     await shot('kiezen-honingraat');
@@ -166,18 +198,38 @@ async function runSession() {
       await page.click('button:has-text("Duidelijk")');
       continue;
     }
-    if (await page.locator('button:has-text("Door naar het bijenspel")').count()) {
+    if (await page.locator('.celebrate').count()) {
+      await shot('geslaagd');
+      await page.click('.celebrate button:has-text("Verder")');
+      continue;
+    }
+    if (await page.locator('button:has-text("Door naar je spelletje")').count()) {
       await shot('sessie-samenvatting');
-      await page.click('button:has-text("Door naar het bijenspel")');
-      // beloningsspel: een paar rondes, dan de tijd laten verstrijken
-      for (let r = 0; r < 6; r++) {
-        if (r === 0) await shot('beloningsspel');
-        if (await page.locator('.flight-queen').count()) await shot('koninginnenronde');
-        await playFlight();
-        await page.clock.runFor(60_000);
-        if (await page.locator('button:has-text("Naar huis")').count()) break;
+      await page.click('button:has-text("Door naar je spelletje")');
+      // Beloning: echt spelletje, dan de tijd laten verstrijken
+      await shot('spel-intro');
+      await page.click('button:has-text("Spelen")');
+      await page.clock.runFor(500);
+      const area = await page.locator('.game-area').boundingBox();
+      for (let k = 0; k < 8; k++) {
+        const start = page.locator('.game-start button');
+        if (await start.count()) await start.click();
+        else await page.mouse.click(area.x + area.width / 2, area.y + area.height / 2);
+        await page.clock.runFor(400);
       }
-      for (let r = 0; r < 4 && !(await page.locator('button:has-text("Naar huis")').count()); r++) await playFlight();
+      await shot('spel-spelen');
+      // Laat de beloningstijd verstrijken; blijf af en toe tikken (anders volgt na 2 min de stilte-pauze)
+      for (let k = 0; k < 16 && !(await page.locator('.game-end').count()); k++) {
+        await page.clock.runFor(30_000);
+        if (await page.locator('.overlay button:has-text("Verder")').count()) await page.click('.overlay button:has-text("Verder")');
+        if (await page.locator('.game-area').count()) await page.mouse.click(area.x + area.width / 2, area.y + area.height * 0.7);
+        if (k === 9) await shot('spel-tijd-om');
+      }
+      await page.locator('.game-end').waitFor();
+      await page.click('button:has-text("Bewaar in mijn spelletjesdoos")');
+      await page.clock.runFor(300);
+      await shot('spel-einde');
+      await page.click('button:has-text("Klaar voor vandaag")');
       await shot('sessie-klaar');
       await page.click('button:has-text("Naar huis")');
       return;
@@ -248,6 +300,10 @@ async function main() {
       await page.click('button:has-text("Terug")');
       await page.click('.tile:has-text("Badges")');
       await sh('badges');
+      await page.click('button:has-text("Terug")');
+      await page.click('.tile:has-text("Spelletjesdoos")');
+      await sh('spelletjesdoos');
+      if (!(await page.locator('.box-slot:not(.is-empty)').count())) throw new Error('Spel niet bewaard in de spelletjesdoos');
       await page.click('button:has-text("Terug")');
 
       // Ouderportaal

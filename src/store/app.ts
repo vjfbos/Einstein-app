@@ -11,6 +11,8 @@ export interface Settings {
   sound: boolean;
   pinnedTheme: string | null;
   focus: string[];
+  /** Laat Jolie zien welke sommen nog extra oefening krijgen. */
+  showPracticeList: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -20,12 +22,18 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   pinnedTheme: null,
   focus: [],
+  showPracticeList: true,
 };
 
 export interface Cosmetics {
   donuts: DecoratedDonut[];
   seenBees: string[];
+  /** Spelletjesdoos: bewaarde spelletjes (maximaal GAME_BOX_SIZE). */
+  gameBox: string[];
 }
+
+export const GAME_BOX_SIZE = 13;
+const EMPTY_COSMETICS: Cosmetics = { donuts: [], seenBees: [], gameBox: [] };
 
 export interface Backup {
   app: 'rekenbij';
@@ -60,7 +68,7 @@ export const useApp = create<AppState>((set, get) => ({
   ready: false,
   events: [],
   settings: DEFAULT_SETTINGS,
-  cosmetics: { donuts: [], seenBees: [] },
+  cosmetics: EMPTY_COSMETICS,
   pinHash: null,
   placementDone: false,
 
@@ -76,7 +84,7 @@ export const useApp = create<AppState>((set, get) => ({
       ready: true,
       events,
       settings: { ...DEFAULT_SETTINGS, ...settings },
-      cosmetics: { donuts: [], seenBees: [], ...cosmetics },
+      cosmetics: { ...EMPTY_COSMETICS, ...cosmetics },
       pinHash: pinHash ?? null,
       placementDone: placementDone ?? false,
     });
@@ -135,6 +143,7 @@ export const useApp = create<AppState>((set, get) => ({
     const cosmetics: Cosmetics = {
       donuts: [...get().cosmetics.donuts, ...(b.cosmetics?.donuts ?? []).filter((d) => !donutIds.has(d.id))],
       seenBees: [...new Set([...get().cosmetics.seenBees, ...(b.cosmetics?.seenBees ?? [])])],
+      gameBox: [...new Set([...get().cosmetics.gameBox, ...(b.cosmetics?.gameBox ?? [])])].slice(0, GAME_BOX_SIZE),
     };
     await setKV('settings', settings);
     await setKV('cosmetics', cosmetics);
@@ -146,7 +155,7 @@ export const useApp = create<AppState>((set, get) => ({
     const pin = get().pinHash;
     await clearAll();
     if (pin) await setKV('pinHash', pin);
-    set({ events: [], settings: DEFAULT_SETTINGS, cosmetics: { donuts: [], seenBees: [] }, placementDone: false });
+    set({ events: [], settings: DEFAULT_SETTINGS, cosmetics: EMPTY_COSMETICS, placementDone: false });
   },
 }));
 

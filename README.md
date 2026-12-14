@@ -2,7 +2,7 @@
 
 Een rekenoefen-app voor groep 7 (Jolie, 11 jaar), gemaakt voor dagelijks oefenen (30 minuten) op de iPad.
 Met een strakke, volwassen stijl rond bijen, honingraten en donuts, een adaptieve leerlijn van kleine bouwstenen
-en Bijenvlucht, het bijenspel dat Jolie zelf heeft bedacht.
+Bijenvlucht (het bijenspel dat Jolie zelf heeft bedacht) en elke dag een ander beloningsspelletje.
 
 Alle sommen worden met code gegenereerd. Er is geen content van andere methodes overgenomen,
 en alle illustraties zijn eigen SVG. De app heeft geen advertenties, aankopen of account,
@@ -29,14 +29,23 @@ Het volledige ontwerp (curriculumkaart, sessiestructuur, stijlgids) staat in [`d
 - **Foutpatronen:** de app herkent onder meer buurfeiten, + in plaats van ×, omgedraaide cijfers en moeite met een
   bepaalde tafel. Bij een terugkerend patroon volgt een mini-les van een minuut.
 - **Feedback bij een fout:** eerst een hint, daarna een visuele uitleg van de denkstap. Nooit een rood kruis.
-- **Spelvormen:** intikken op het grote eigen cijfertoetsenbord, kiezen in de honingraat, en **Bijenvlucht**.
+- **Spelvormen:** intikken op het grote eigen cijfertoetsenbord, kiezen in de honingraat, **Bijenvlucht** en **Smileys**.
   - Slepen of tik-tik: bijtjes met "bij 1, bij 2…" en een som naar de juiste bloem brengen.
   - **Erbij-variant:** "bij 7" ís het getal dat erbij hoort.
-  - **Koninginnenronde** in het beloningsspel.
+  - **Smileys:** smileys houden de uitkomsten omhoog; tik de goede en hij gaat stralen. Wisselt af met de bijen.
+- **Geslaagd!** Zodra Jolie een onderdeel beheerst (bijv. de tafels van 3 en 4), krijgt ze dat meteen te zien met
+  de badge. Op het beginscherm staat hoe ver ze op weg is naar "geslaagd".
+- **Oefenlijstje** (in het ouderportaal uit te zetten): welke sommen nog extra langskomen, en welke "van de lijst af" zijn.
+- **Beloningsspelletje na de les (geen rekenen):** elke dag een ander spel uit 15 eigen spelletjes
+  (Honingvangst, Fladderbij, Raatbreker, Bijensprint, Raattoren, Zwermslang, Bellenblazer, Wespenwals, Geheugenraat,
+  Tik de bij, Schuifpuzzel, Bloemenmelodie, Vier op een raat, Honingvloed, Donutpop).
+  - Vindt ze een spel leuk, dan bewaart ze het in haar **spelletjesdoos** (max. 13; is hij vol, dan gooit ze er eerst één uit).
+  - Na **10 gespeelde spelletjes** mag ze kiezen: het nieuwe spel van vandaag óf een spel uit haar doos.
+  - Testpagina per spel: `/?spel=<id>` (bijv. `/?spel=fladderbij`).
 - **Beloningen:**
   - Donuts die je zelf versiert in de donutbakkerij.
-  - 17 bijtjes in de bijenverzameling, verdiend met vaste mijlpalen (geen kansspel).
-  - Stickers per beheerste bouwsteen.
+  - 18 bijtjes in de bijenverzameling, verdiend met vaste mijlpalen (geen kansspel).
+  - Badges per beheerste bouwsteen.
   - Een vriendelijke streak: één gemiste dag mag.
 - **Ouderportaal**, achter een pincode:
   - Oefentijd per dag en week.

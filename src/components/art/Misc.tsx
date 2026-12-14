@@ -1,13 +1,46 @@
 import { useId } from 'react';
 
-/** Smiley als strak lijnicoon: de huisstijl-feedback, maar niet kinderachtig. */
-export function Smiley({ size = 48, color = 'var(--munt)' }: { size?: number; color?: string }) {
+export type SmileyMood = 'blij' | 'lach' | 'hmm' | 'wacht';
+
+/** Smiley: vlak en strak, met een paar uitdrukkingen voor de smiley-oefeningen. */
+export function Smiley({ size = 48, color = 'var(--munt)', mood = 'blij' }: { size?: number; color?: string; mood?: SmileyMood }) {
   return (
-    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden className={`smiley smiley-${mood}`}>
       <circle cx="24" cy="24" r="22" fill={color} />
-      <circle cx="17" cy="20" r="2.4" fill="#fff" />
-      <circle cx="31" cy="20" r="2.4" fill="#fff" />
-      <path d="M15 28 Q24 36 33 28" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="22" fill="url(#smiley-shine)" opacity="0.5" />
+      <defs>
+        <radialGradient id="smiley-shine" cx="0.35" cy="0.3" r="0.7">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {mood === 'lach' ? (
+        <>
+          <path d="M13.5 20 Q17 16 20.5 20" stroke="#1F2433" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          <path d="M27.5 20 Q31 16 34.5 20" stroke="#1F2433" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          <path d="M13 26 H35 Q34 37 24 37 Q14 37 13 26 Z" fill="#1F2433" />
+          <path d="M18 33 Q24 30 30 33 Q27 36.5 24 36.5 Q21 36.5 18 33 Z" fill="#E86A8E" />
+        </>
+      ) : mood === 'hmm' ? (
+        <>
+          <circle cx="17" cy="21" r="2.6" fill="#1F2433" />
+          <circle cx="31" cy="21" r="2.6" fill="#1F2433" />
+          <path d="M27 14.5 L35 13" stroke="#1F2433" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M16 32 Q20 29 24 32 T32 31" stroke="#1F2433" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        </>
+      ) : mood === 'wacht' ? (
+        <>
+          <circle cx="17" cy="21" r="2.6" fill="#1F2433" />
+          <circle cx="31" cy="21" r="2.6" fill="#1F2433" />
+          <path d="M18 31 Q24 33.5 30 31" stroke="#1F2433" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <circle cx="17" cy="20" r="2.4" fill="#fff" />
+          <circle cx="31" cy="20" r="2.4" fill="#fff" />
+          <path d="M15 28 Q24 36 33 28" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </>
+      )}
     </svg>
   );
 }

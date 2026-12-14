@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BLOCK_BY_ID } from '../curriculum/blocks';
 import { classifyError } from '../curriculum/misconceptions';
 import { Director, planSession, type Item, type Segment } from '../engine/director';
@@ -11,13 +11,14 @@ import { useApp } from '../store/app';
 import { useProgress, useTheme } from '../hooks';
 import { ItemPlayer, type ProblemResult } from '../components/ItemPlayer';
 import { BeeFlight } from '../game/BeeFlight';
-import { Arcade } from '../game/Arcade';
+import { RewardGames } from '../games/RewardGames';
+import { SmileyRound } from '../game/SmileyRound';
 import { Lesson } from './Lesson';
 import { ZoemSays } from '../components/ZoemSays';
 import { ArrayModel } from '../components/ArrayModel';
 import { Bee } from '../components/art/Bee';
 import { Donut } from '../components/art/Donut';
-import { Honeypot } from '../components/art/Misc';
+import { HexSticker, Honeypot } from '../components/art/Misc';
 import { sfx } from '../audio/sound';
 import { buildProblem, strategyHint } from '../curriculum/generators/tables';
 
@@ -72,6 +73,21 @@ export function Session({ onExit }: { onExit(): void }) {
     S.director.setProgress(progress);
   }, [progress, S.director]);
 
+  // ── Geslaagd: een onderdeel is net beheerst → meteen vieren ──
+  const celebrated = useRef(new Set(S.stickersBefore));
+  const [celebrate, setCelebrate] = useState<string[]>([]);
+  const celebrating = useRef(false);
+  celebrating.current = celebrate.length > 0;
+  useEffect(() => {
+    const fresh = Object.values(progress.blocks)
+      .filter((b) => b.everMastered && !celebrated.current.has(b.id))
+      .map((b) => b.id);
+    if (fresh.length === 0) return;
+    fresh.forEach((id) => celebrated.current.add(id));
+    setCelebrate((c) => [...c, ...fresh]);
+    sfx.fanfare();
+  }, [progress]);
+
   const [stage, setStage] = useState<Stage>('intro');
   const [segIdx, setSegIdx] = useState(0);
   const [item, setItem] = useState<Item | null>(null);
@@ -81,7 +97,6 @@ export function Session({ onExit }: { onExit(): void }) {
   const [results, setResults] = useState<ProblemResult[]>([]);
   const resultsRef = useRef<ProblemResult[]>([]);
   const [donuts, setDonuts] = useState(0);
-  const [score, setScore] = useState(0);
   const segStart = useRef(0);
   const segBudget = useRef(S.segments[0].budgetMs);
   const lastActivity = useRef(Date.now());
@@ -99,7 +114,7 @@ export function Session({ onExit }: { onExit(): void }) {
       const now = Date.now();
       const dt = Math.min(now - last, 2000);
       last = now;
-      if (paused || document.hidden || stage === 'klaar' || stage === 'einde') return;
+      if (paused || celebrating.current || document.hidden || stage === 'klaar' || stage === 'einde') return;
       if (now - lastActivity.current > IDLE_MS && stage !== 'intro') {
         setPaused('stil');
         return;
@@ -227,7 +242,6 @@ export function Session({ onExit }: { onExit(): void }) {
   const inReward = stage === 'beloning' && rewardStartMs !== null;
   const potLevel = inReward ? (activeMs - rewardStartMs!) / S.rewardMs : activeMs / lesMs;
   const rewardTimeUp = inReward && activeMs - rewardStartMs! >= S.rewardMs;
-  const progressNow = useMemo(() => progress, [progress]);
 
   return (
     <div className="session">
@@ -256,7 +270,7 @@ export function Session({ onExit }: { onExit(): void }) {
         {stage === 'intro' && (
           <div className="lesson-panel center">
             <ZoemSays mood="blij" size={110}>
-              Vandaag: <strong>{block.name.toLowerCase()}</strong>. Eerst een warming-up, dan {S.newLesson ? 'een korte uitleg' : 'oefenen'} en een mix. Daarna is er tijd voor het bijenspel.
+              Vandaag: <strong>{block.name.toLowerCase()}</strong>. Eerst een warming-up, dan {S.newLesson ? 'een korte uitleg' : 'oefenen'} en een mix. Daarna mag je een spelletje spelen.
             </ZoemSays>
             <button type="button" className="btn btn-primary btn-big" onClick={() => { activity(); setStage('les'); startSegment(0); }}>
               Beginnen
@@ -284,7 +298,18 @@ export function Session({ onExit }: { onExit(): void }) {
 
         {stage === 'les' && seg.kind !== 'uitleg' && item && (
           <>
-            {item.mode === 'bijen' || item.mode === 'erbij' ? (
+            {item.mode === 'smileys' ? (
+              <SmileyRound
+                key={item.problems.map((p) => p.key).join('|')}
+                seed={S.director.itemsServed}
+                problems={item.problems}
+                onActivity={activity}
+                onDone={(rs) => {
+                  logResults(rs, item.mode, item.stage);
+                  afterItem();
+                }}
+              />
+            ) : item.mode === 'bijen' || item.mode === 'erbij' ? (
               <BeeFlight
                 key={item.problems.map((p) => p.key).join('|')}
                 seed={S.director.itemsServed}
@@ -325,15 +350,12 @@ export function Session({ onExit }: { onExit(): void }) {
         )}
 
         {stage === 'beloning' && (
-          <Arcade
-            director={S.director}
-            progress={progressNow}
-            blockIds={[S.blockId, ...Object.values(progress.blocks).filter((b) => b.everMastered && b.id !== S.blockId && BLOCK_BY_ID[b.id].generator).map((b) => b.id)]}
+          <RewardGames
+            sessionId={S.sessionId}
+            paused={!!paused}
             timeUp={rewardTimeUp}
             onActivity={activity}
-            onRound={(rs, mode) => logResults(rs, mode, 'spel')}
-            onFinish={(sc) => {
-              setScore(sc);
+            onFinish={() => {
               saveSession(true);
               setStage('klaar');
             }}
@@ -343,12 +365,30 @@ export function Session({ onExit }: { onExit(): void }) {
         {stage === 'klaar' && (
           <div className="lesson-panel center">
             <ZoemSays mood="trots" size={120}>
-              Sessie klaar. Je verzamelde {score} honingdruppels. Tot morgen.
+              <span className="panel-title">Sessie klaar</span>
+              Goed gedaan vandaag. Tot morgen!
             </ZoemSays>
             <button type="button" className="btn btn-primary btn-big" onClick={onExit}>Naar huis</button>
           </div>
         )}
       </main>
+
+      {celebrate.length > 0 && !paused && (
+        <div className="overlay celebrate" role="dialog" aria-modal="true" aria-label="Geslaagd">
+          <div className="overlay-card celebrate-card">
+            <div className="celebrate-badge">
+              {Array.from({ length: 10 }, (_, i) => <span key={i} className="confetti-hex" style={{ ['--i' as string]: i }} />)}
+              <HexSticker size={170} color={BLOCK_BY_ID[celebrate[0]].sticker.color} label={BLOCK_BY_ID[celebrate[0]].name} code={celebrate[0]} earned />
+            </div>
+            <span className="celebrate-kicker">Geslaagd!</span>
+            <h2>{BLOCK_BY_ID[celebrate[0]].name}</h2>
+            <p>Je beheerst dit onderdeel nu. Je badge staat bij Badges. Af en toe komt het nog even terug in de warming-up, zodat je het niet vergeet.</p>
+            <button type="button" className="btn btn-primary btn-big" onClick={() => { activity(); setCelebrate((c) => c.slice(1)); }}>
+              Verder
+            </button>
+          </div>
+        </div>
+      )}
 
       {paused && (
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Pauze">
@@ -469,7 +509,7 @@ function SessionSummary({
         )}
       </div>
       <button type="button" className="btn btn-primary btn-big" onClick={onPlay}>
-        Door naar het bijenspel
+        Door naar je spelletje
       </button>
     </div>
   );

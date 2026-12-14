@@ -26,12 +26,16 @@ export interface RewardStats {
   mastered: Set<string>;
   queenWins: number;
   erbijGood: number;
+  smileyGood: number;
+  /** Aantal verschillende beloningsspelletjes gespeeld. */
+  gamesTried: number;
   persisted: number;
   months: Set<number>;
 }
 
 export function rewardStats(events: AppEvent[], progress: Progress, today: string = dayKey(Date.now())): RewardStats {
-  let items = 0, correct = 0, sessions = 0, queenWins = 0, erbijGood = 0, persisted = 0;
+  let items = 0, correct = 0, sessions = 0, queenWins = 0, erbijGood = 0, smileyGood = 0, persisted = 0;
+  const games = new Set<string>();
   const months = new Set<number>();
   for (const e of events) {
     if (e.type === 'attempt') {
@@ -39,7 +43,10 @@ export function rewardStats(events: AppEvent[], progress: Progress, today: strin
       if (e.correct) correct++;
       if (e.tags.includes('koningin') && e.correct) queenWins++;
       if (e.mode === 'erbij' && e.correct) erbijGood++;
+      if (e.mode === 'smileys' && e.correct) smileyGood++;
       if (!e.correct && e.tries > 1) persisted++;
+    } else if (e.type === 'game') {
+      games.add(e.gameId);
     } else if (e.type === 'session' && e.completed) {
       sessions++;
       months.add(new Date(e.ts).getMonth() + 1);
@@ -47,7 +54,7 @@ export function rewardStats(events: AppEvent[], progress: Progress, today: strin
   }
   const streak = computeStreak(practiceDays(events), today);
   const mastered = new Set(Object.values(progress.blocks).filter((b) => b.everMastered).map((b) => b.id));
-  return { items, correct, sessions, longestStreak: streak.longest, mastered, queenWins, erbijGood, persisted, months };
+  return { items, correct, sessions, longestStreak: streak.longest, mastered, queenWins, erbijGood, smileyGood, gamesTried: games.size, persisted, months };
 }
 
 const L = (body: string, stripe: string, wing: string, extra?: BeeLook['extra']): BeeLook => ({ body, stripe, wing, extra });
@@ -61,7 +68,8 @@ export const BEES: BeeDef[] = [
   { id: 'berg', name: 'Bergbij', how: 'Maak 500 sommen', look: L('#C9A0FF', '#3B2A5C', '#F1E8FF', 'ster'), earned: (s) => s.items >= 500, rare: true },
   { id: 'doorzetter', name: 'Doorzetter', how: 'Zet 15 keer door na een hint', look: L('#FF9F5A', '#2D2346', '#FFE9D9', 'blad'), earned: (s) => s.persisted >= 15 },
   { id: 'erbij', name: 'Erbij-bij', how: 'Vind 10 keer de bij die erbij hoort', look: L('#7FDDB5', '#2D2346', '#E2FFF3', 'bloem'), earned: (s) => s.erbijGood >= 10 },
-  { id: 'koningin', name: 'Koningin Honingraat', how: 'Win een koninginnenronde', look: L('#F5B731', '#7A5CFA', '#F4EDFF', 'kroon'), earned: (s) => s.queenWins >= 1, rare: true },
+  { id: 'koningin', name: 'Koningin Honingraat', how: 'Speel 10 verschillende spelletjes', look: L('#F5B731', '#7A5CFA', '#F4EDFF', 'kroon'), earned: (s) => s.queenWins >= 1 || s.gamesTried >= 10, rare: true },
+  { id: 'lachbek', name: 'Lachebek', how: 'Laat 25 smileys lachen', look: L('#FFD95A', '#1F2433', '#FFFFFF', 'hart'), earned: (s) => s.smileyGood >= 25 },
   { id: 'drie', name: 'Drietje', how: 'Oefen 3 dagen achter elkaar', look: L('#8FD3FF', '#2D2346', '#EAF8FF'), earned: (s) => s.longestStreak >= 3 },
   { id: 'week', name: 'Weekbij', how: 'Oefen 7 dagen achter elkaar (1 rustdag mag)', look: L('#5CCB9F', '#2D2346', '#E2FFF3', 'ster'), earned: (s) => s.longestStreak >= 7, rare: true },
   { id: 'madelief', name: 'Madelief', how: 'Beheers de tafels van 1, 2, 5 en 10', look: L('#FFFFFF', '#F5B731', '#FFF7D6', 'bloem'), earned: (s) => s.mastered.has('T1') },

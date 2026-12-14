@@ -97,15 +97,15 @@ export class Director {
     const lvl = this.level(blockId);
     const mode = this.pickMode(guided, lvl);
 
-    if (mode === 'bijen' || mode === 'erbij') {
-      const n = lvl <= 2 ? 3 : lvl <= 4 ? 4 : 5;
-      return { mode, stage, problems: this.makeSet(blockId, lvl, n, mode === 'erbij' ? 'missing' : 'product'), guided: false };
+    if (mode === 'bijen' || mode === 'erbij' || mode === 'smileys') {
+      const n = mode === 'smileys' ? (lvl <= 2 ? 3 : 4) : lvl <= 2 ? 3 : lvl <= 4 ? 4 : 5;
+      return { mode, stage, problems: this.makeSet(blockId, lvl, n, mode === 'erbij' ? 'missing' : mode === 'smileys' ? undefined : 'product'), guided: false };
     }
     return { mode, stage, problems: [this.make(blockId, lvl)], guided };
   }
 
   /** Een set sommen met verschillende uitkomsten, voor het bijenspel. */
-  makeSet(blockId: string, level: number, n: number, form: Problem['form']): Problem[] {
+  makeSet(blockId: string, level: number, n: number, form?: Problem['form']): Problem[] {
     const out: Problem[] = [];
     const answers = new Set<number>();
     for (let tries = 0; out.length < n && tries < 80; tries++) {
@@ -168,10 +168,10 @@ export class Director {
   private pickMode(guided: boolean, level: number): ItemMode {
     this.modeTurn++;
     const cycle: ItemMode[] = guided
-      ? ['toetsen', 'kiezen', 'toetsen', 'bijen']
+      ? ['toetsen', 'kiezen', 'toetsen', 'bijen', 'toetsen', 'smileys']
       : level >= 3
-        ? ['toetsen', 'bijen', 'kiezen', 'toetsen', 'erbij', 'kiezen']
-        : ['toetsen', 'bijen', 'kiezen', 'toetsen', 'kiezen'];
+        ? ['toetsen', 'bijen', 'kiezen', 'toetsen', 'smileys', 'toetsen', 'erbij', 'kiezen', 'smileys']
+        : ['toetsen', 'bijen', 'kiezen', 'toetsen', 'smileys', 'kiezen'];
     return cycle[(this.modeTurn - 1) % cycle.length];
   }
 

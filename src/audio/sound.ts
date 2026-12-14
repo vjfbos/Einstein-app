@@ -81,6 +81,15 @@ export const sfx = {
     o.stop(t + 0.5);
     lfo.stop(t + 0.5);
   },
+  /** Muzieknoot (bloemenmelodie). */
+  note: (freq: number, dur = 0.35) => tone(freq, 0, dur, 'triangle', 0.11),
+  point: () => tone(880, 0, 0.07, 'sine', 0.06),
+  bonus: () => {
+    tone(880, 0, 0.08, 'sine', 0.07);
+    tone(1175, 0.06, 0.12, 'sine', 0.07);
+  },
+  jump: () => tone(420, 0, 0.12, 'sine', 0.06, 760),
+  bump: () => tone(200, 0, 0.16, 'triangle', 0.08, 110),
   plop: () => tone(300, 0, 0.12, 'sine', 0.12, 700),
   fanfare: () => {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 0.3, 'triangle', 0.09));

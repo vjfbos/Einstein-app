@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { BLOCK_BY_ID } from '../curriculum/blocks';
 import { dayKey } from '../engine/events';
-import { computeStreak, currentBlock, practiceDays, totalDonuts } from '../engine/progress';
+import { computeStreak, currentBlock, factLabel, practiceDays, practiceList, totalDonuts } from '../engine/progress';
+import { GameIcon, GAMES } from '../games';
+import { GAME_BOX_SIZE } from '../store/app';
 import { useApp } from '../store/app';
 import { useProgress, useTheme } from '../hooks';
 import { Bee } from '../components/art/Bee';
@@ -24,6 +26,9 @@ export function Home({ go }: { go(s: Screen): void }) {
   const toDecorate = Math.max(0, earned - cosmetics.donuts.length);
   const greeting = useMemo(() => theme.greeting[new Date().getDate() % theme.greeting.length], [theme]);
   const bp = blockId ? progress.blocks[blockId] : null;
+  const practice = useMemo(() => practiceList(progress), [progress]);
+  const showPractice = settings.showPracticeList && (practice.needs.length > 0 || practice.solid.length > 0);
+  const boxIcon = cosmetics.gameBox[0] ?? GAMES[0].id;
 
   // Laatste 7 dagen als honingraatjes
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -62,8 +67,11 @@ export function Home({ go }: { go(s: Screen): void }) {
             <p className="hero-plan">
               Vandaag: <strong>{block.name}</strong>
               {bp && bp.phase !== 'begrijpen' && (
-                <span className="mini-progress" aria-label={`voortgang ${Math.round(bp.readiness * 100)}%`}>
-                  <span style={{ width: `${Math.round(bp.readiness * 100)}%` }} />
+                <span className="hero-goal">
+                  <span className="mini-progress" aria-hidden>
+                    <span style={{ width: `${Math.round(bp.readiness * 100)}%` }} />
+                  </span>
+                  {bp.phase === 'beheerst' ? 'Geslaagd ✓' : `${Math.round(bp.readiness * 100)}% op weg naar geslaagd`}
                 </span>
               )}
             </p>
@@ -75,28 +83,48 @@ export function Home({ go }: { go(s: Screen): void }) {
         </div>
       </section>
 
-      <section className="streak-card" aria-label="Je oefendagen">
-        <div className="streak-cells">
-          {week.map((d) => (
-            <div key={d.k} className={`streak-cell ${d.done ? 'is-done' : ''} ${d.today ? 'is-today' : ''}`}>
-              <svg viewBox="0 0 40 46" width="40" height="46" aria-hidden>
-                <polygon points="20,2 38,12 38,34 20,44 2,34 2,12" />
-              </svg>
-              <span>{d.label}</span>
-            </div>
-          ))}
-        </div>
-        <p>
-          {streak.current > 0 ? (
-            <>
-              <strong>{streak.current} {streak.current === 1 ? 'dag' : 'dagen'}</strong> op rij geoefend
-              {streak.usingRestDay ? ' (gisteren was een rustdag)' : ''}
-            </>
-          ) : (
-            'Elke dag even oefenen werkt het best. Eén dag overslaan mag.'
-          )}
-        </p>
-      </section>
+      <div className={`home-row ${showPractice ? 'has-practice' : ''}`}>
+        <section className="streak-card" aria-label="Je oefendagen">
+          <div className="streak-cells">
+            {week.map((d) => (
+              <div key={d.k} className={`streak-cell ${d.done ? 'is-done' : ''} ${d.today ? 'is-today' : ''}`}>
+                <svg viewBox="0 0 40 46" width="40" height="46" aria-hidden>
+                  <polygon points="20,2 38,12 38,34 20,44 2,34 2,12" />
+                </svg>
+                <span>{d.label}</span>
+              </div>
+            ))}
+          </div>
+          <p>
+            {streak.current > 0 ? (
+              <>
+                <strong>{streak.current} {streak.current === 1 ? 'dag' : 'dagen'}</strong> op rij geoefend
+                {streak.usingRestDay ? ' (gisteren was een rustdag)' : ''}
+              </>
+            ) : (
+              'Elke dag even oefenen werkt het best. Eén dag overslaan mag.'
+            )}
+          </p>
+        </section>
+        {showPractice && (
+          <section className="practice-card" aria-label="Oefenlijstje">
+            <h2>Oefenlijstje</h2>
+            {practice.needs.length > 0 ? (
+              <>
+                <p>Deze sommen komen vaker langs, tot ze vanzelf gaan:</p>
+                <div className="fact-chips">
+                  {practice.needs.map((f) => <span key={f} className="fact-chip">{factLabel(f)}</span>)}
+                </div>
+              </>
+            ) : (
+              <p>Er staat niets meer op je lijstje. Alles gaat goed!</p>
+            )}
+            {practice.solid.length > 0 && (
+              <p className="fact-solid">Van de lijst af: {practice.solid.map((f) => <span key={f} className="fact-chip is-solid">{factLabel(f)} ✓</span>)}</p>
+            )}
+          </section>
+        )}
+      </div>
 
       <nav className="tiles">
         <button type="button" className="tile" onClick={() => go('bakkerij')}>
@@ -112,7 +140,12 @@ export function Home({ go }: { go(s: Screen): void }) {
         <button type="button" className="tile" onClick={() => go('stickers')}>
           <HexSticker size={84} color="#2FA37A" label="badge" code="T1" earned />
           <span className="tile-title">Badges</span>
-          <span className="tile-sub">Eén per onderwerp dat je beheerst</span>
+          <span className="tile-sub">Eén per onderdeel waarvoor je slaagt</span>
+        </button>
+        <button type="button" className="tile" onClick={() => go('doos')}>
+          <GameIcon id={boxIcon} size={80} />
+          <span className="tile-title">Spelletjesdoos</span>
+          <span className="tile-sub">{cosmetics.gameBox.length} van de {GAME_BOX_SIZE} bewaard</span>
         </button>
       </nav>
     </div>

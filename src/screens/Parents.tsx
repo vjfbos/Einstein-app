@@ -383,6 +383,15 @@ function SettingsView() {
       </div>
 
       <div className="field">
+        <span>Oefenlijstje op het beginscherm</span>
+        <small>Laat Jolie zien welke sommen nog extra langskomen (en welke ze van de lijst af heeft). Het oefenen zelf past zich altijd aan, ook als dit uit staat.</small>
+        <div className="seg">
+          <button type="button" className={settings.showPracticeList ? 'is-on' : ''} onClick={() => update({ showPracticeList: true })}>tonen</button>
+          <button type="button" className={!settings.showPracticeList ? 'is-on' : ''} onClick={() => update({ showPracticeList: false })}>verbergen</button>
+        </div>
+      </div>
+
+      <div className="field">
         <span>Voortgang</span>
         <div className="btn-row">
           <button type="button" className="btn" onClick={doExport}>Exporteren (back-up)</button>

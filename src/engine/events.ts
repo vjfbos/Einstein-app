@@ -23,7 +23,7 @@ export interface AttemptEvent {
   tags: string[];
   /** Fase waarin de opgave werd gemaakt. */
   stage: 'warmup' | 'begeleid' | 'zelfstandig' | 'mix' | 'spel' | 'instap';
-  mode: 'toetsen' | 'kiezen' | 'bijen' | 'erbij';
+  mode: 'toetsen' | 'kiezen' | 'bijen' | 'erbij' | 'smileys';
   misconception?: string | null;
 }
 
@@ -55,7 +55,19 @@ export interface SessionEvent {
   blockId: string;
 }
 
-export type AppEvent = AttemptEvent | LessonEvent | PlacementEvent | SessionEvent;
+/** Een beloningsspelletje gespeeld (één per sessie per spel; bijgewerkt na elk potje). */
+export interface GameEvent {
+  type: 'game';
+  id: string; // = `${sessionId}:${gameId}`
+  ts: number;
+  sessionId: string;
+  gameId: string;
+  plays: number;
+  /** Beste score in deze sessie (null als er nog geen potje af is). */
+  best: number | null;
+}
+
+export type AppEvent = AttemptEvent | LessonEvent | PlacementEvent | SessionEvent | GameEvent;
 
 export const DAY = 24 * 60 * 60 * 1000;
 

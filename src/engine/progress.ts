@@ -287,3 +287,25 @@ export function timePerDay(events: AppEvent[]): Map<string, number> {
 export function totalDonuts(events: AppEvent[]): number {
   return events.reduce((s, e) => s + (e.type === 'session' ? e.donuts : 0), 0);
 }
+
+/**
+ * Oefenlijstje voor Jolie: tafelfeiten die nu extra vaak langskomen, en feiten die eerst lastig
+ * waren maar nu goed gaan ("van de lijst af"). Bewust per som, nooit "je bent slecht in…".
+ */
+export function practiceList(p: Progress, limit = 6): { needs: string[]; solid: string[] } {
+  const needs: { fact: string; w: number }[] = [];
+  const solid: string[] = [];
+  for (const [fact, f] of Object.entries(p.facts)) {
+    const recentWrong = f.last.slice(-4).filter((x) => !x).length;
+    const everWrong = f.attempts - f.correct;
+    if (recentWrong >= 2) needs.push({ fact, w: recentWrong / f.last.length });
+    else if (everWrong >= 2 && f.last.length >= 4 && f.last.slice(-4).every(Boolean)) solid.push(fact);
+  }
+  needs.sort((a, b) => b.w - a.w);
+  return { needs: needs.slice(0, limit).map((n) => n.fact), solid: solid.slice(0, 4) };
+}
+
+/** "7x8" → "7 × 8" */
+export function factLabel(fact: string): string {
+  return fact.replace('x', ' × ');
+}

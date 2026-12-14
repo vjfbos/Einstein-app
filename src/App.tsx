@@ -8,10 +8,13 @@ import { Bee } from './components/art/Bee';
 import { Home } from './screens/Home';
 import { Session } from './screens/Session';
 import { Placement } from './screens/Placement';
-import { Bakery, Collection, Stickers } from './screens/Rewards';
+import { GamePreview } from './games/Preview';
+import { Bakery, Collection, Stickers, GameBoxPage } from './screens/Rewards';
 import { Parents } from './screens/Parents';
 
-export type Screen = 'home' | 'sessie' | 'bakkerij' | 'bijen' | 'stickers' | 'ouders';
+export type Screen = 'home' | 'sessie' | 'bakkerij' | 'bijen' | 'stickers' | 'doos' | 'ouders';
+
+const previewGame = new URLSearchParams(window.location.search).get('spel');
 
 export function App() {
   const ready = useApp((s) => s.ready);
@@ -57,6 +60,9 @@ export function App() {
           )}
         </svg>
       </button>
+      {previewGame ? (
+        <div className="app-content"><GamePreview id={previewGame} /></div>
+      ) : (
       <div className="app-content" key={!placementDone && screen !== 'ouders' ? 'check' : screen}>
         {!ready ? (
           <div className="loading"><Bee size={120} /></div>
@@ -68,6 +74,8 @@ export function App() {
           <Bakery onBack={() => go('home')} />
         ) : screen === 'bijen' ? (
           <Collection onBack={() => go('home')} />
+        ) : screen === 'doos' ? (
+          <GameBoxPage onBack={() => go('home')} />
         ) : screen === 'stickers' ? (
           <Stickers onBack={() => go('home')} />
         ) : screen === 'ouders' ? (
@@ -76,6 +84,7 @@ export function App() {
           <Home go={go} />
         )}
       </div>
+      )}
     </div>
   );
 }
