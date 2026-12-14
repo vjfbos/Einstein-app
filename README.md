@@ -1,0 +1,114 @@
+# Rekenbij 🐝
+
+Een rekenoefen-app voor groep 7, gemaakt voor dagelijks oefenen (30 minuten) op de iPad.
+Met bijtjes, donuts en smileys als huisstijl, een adaptieve leerlijn van kleine bouwstenen
+en Bijenvlucht, het bijenspel dat Jolie zelf heeft bedacht.
+
+Alle sommen worden met code gegenereerd. Er is geen content van andere methodes overgenomen,
+en alle illustraties zijn eigen SVG. De app heeft geen advertenties, aankopen of account,
+en werkt offline.
+
+Het volledige ontwerp (curriculumkaart, sessiestructuur, stijlgids) staat in [`docs/PLAN.md`](docs/PLAN.md).
+
+## Wat er nu in zit (MVP)
+
+- **Instaptoets** (eenmalig, als spel). Tafels die Jolie al beheerst worden overgeslagen en komen terug als herhaling.
+- **Een volledige dagelijkse sessie:** warming-up, uitleg of "weet je nog?", oefenen, mix en daarna het beloningsspel.
+  - De timer is een **honingpot** die volloopt, geen klok die aftelt.
+  - Een som wordt altijd afgemaakt.
+  - Er is een **pauzeknop**, en de app pauzeert vanzelf na 2 minuten stilte of als de iPad dicht gaat.
+- **Bouwstenen T1–T4** (de tafels):
+  - Elke bouwsteen heeft uitleg in drie stappen: zien (bloemen met bijtjes), tekenen (het rechthoekmodel) en rekenen.
+  - Daarna begeleid oefenen en zelfstandig oefenen.
+  - Beheerst = ≥ 85 % goed over de laatste 20 opgaven, verspreid over minstens 2 dagen, en voor tafels ook vlot.
+- **Adaptief:**
+  - Het niveau per bouwsteen (1–5) gaat omhoog en omlaag.
+  - Zwakke tafelfeiten komen vaker.
+  - Herhaling volgt spaced repetition (na 1, 3, 7, 14 en 30 dagen).
+  - Een fout komt later in de sessie terug als variant (7 × 8 wordt dan 8 × 7).
+- **Foutpatronen:** de app herkent onder meer buurfeiten, + in plaats van ×, omgedraaide cijfers en moeite met een
+  bepaalde tafel. Bij een terugkerend patroon volgt een mini-les van een minuut.
+- **Feedback bij een fout:** eerst een hint, daarna een visuele uitleg van de denkstap. Nooit een rood kruis.
+- **Spelvormen:** intikken op het grote eigen cijfertoetsenbord, kiezen in de honingraat, en **Bijenvlucht**.
+  - Slepen of tik-tik: bijtjes met "bij 1, bij 2…" en een som naar de juiste bloem brengen.
+  - **Erbij-variant:** "bij 7" ís het getal dat erbij hoort.
+  - **Koninginnenronde** in het beloningsspel.
+- **Beloningen:**
+  - Donuts die je zelf versiert in de donutbakkerij.
+  - 17 bijtjes in de bijenverzameling, verdiend met vaste mijlpalen (geen kansspel).
+  - Stickers per beheerste bouwsteen.
+  - Een vriendelijke streak: één gemiste dag mag.
+- **Ouderportaal**, achter een pincode:
+  - Oefentijd per dag en week.
+  - Percentage goed en de trend.
+  - Beheersing per bouwsteen.
+  - Foutpatronen en de lastigste tafelfeiten.
+  - Instellingen: naam, sessieduur, moeilijkheid bijsturen, focusmodus, thema, geluid, export/import en reset.
+- **Thema's per maand**, automatisch op datum:
+  - December "Winterlichtjes" (sneeuw, lichtjes, mutsje en sjaal).
+  - Maart "Bloesemlente".
+  - Een basisthema voor de andere maanden.
+- **PWA:** te installeren op het beginscherm van de iPad, en werkt offline. Voortgang staat lokaal in IndexedDB.
+
+## Lokaal draaien
+
+```bash
+npm install
+npm run dev        # ontwikkelserver (ook bereikbaar vanaf de iPad op hetzelfde wifi)
+npm test           # unit tests (Vitest)
+npm run build      # typecheck + productiebuild in dist/
+```
+
+**Rooktest in een iPad-viewport.** Deze doorloopt de instaptoets, een hele sessie, het bijenspel, de beloningen en
+het ouderportaal, liggend en staand. De screenshots komen in `test-results/`. Playwright moet geïnstalleerd zijn.
+
+```bash
+npm run build && npx vite preview --port 4173 &
+npm run smoke
+```
+
+## Publiceren op Netlify
+
+De repository is Netlify-ready (`netlify.toml`: build `npm run build`, publish `dist`, Node 22).
+
+1. Ga in Netlify naar **Add new site → Import an existing project**, kies GitHub en dan `vjfbos/Einstein-app`.
+2. Kies de branch die je wilt publiceren. Netlify leest de rest uit `netlify.toml`. Klik op **Deploy**.
+3. Open de site-URL op de iPad in **Safari**. Kies **Deel → Zet op beginscherm**.
+   Daarna opent Rekenbij als app en werkt hij ook zonder internet.
+
+Updates komen vanzelf binnen: de service worker haalt bij de volgende keer openen de nieuwe versie op.
+
+## Back-up
+
+De voortgang staat alleen op het apparaat. Maak via **Ouderportaal → Instellingen → Exporteren** af en toe een
+back-up, als JSON-bestand.
+
+Een back-up importeren **voegt samen**: er gaat niets verloren. De voortgang is namelijk een logboek van
+gebeurtenissen dat alleen wordt aangevuld, met een uniek id per gebeurtenis.
+
+Synchronisatie met de telefoon van een ouder (Netlify Functions + Blobs, met gezinscode en pincode) volgt in een
+volgende iteratie.
+
+## Techniek
+
+| Map | Wat |
+|---|---|
+| `src/curriculum/` | De leerlijn als graaf (`blocks.ts`), somgenerators en herkenning van foutpatronen |
+| `src/engine/` | Logboek, beheersing, adaptief niveau, spaced repetition, streak, sessieplanning (`director.ts`) en beloningen |
+| `src/themes/` | Eén bestand per thema. Een nieuw thema toevoegen: zie hieronder |
+| `src/game/` | Bijenvlucht en het beloningsspel (Arcade) |
+| `src/screens/` | Beginscherm, sessie, uitleg, instaptoets, beloningen en ouderportaal |
+| `src/components/art/` | Alle illustraties (bij, donut, bloem/kerstbal/tulp, honingpot, smiley, sticker) als SVG |
+| `tests/` | Vitest: generators (1000 opgaven per niveau), unieke sommen per sessie, beheersing, streak en foutpatronen |
+
+**Een maandthema toevoegen:** kopieer `src/themes/maart.ts`, pas de maand, kleuren, deeltjes, bijenoutfit,
+bloemsoort en groeten aan, en zet het thema in de lijst in `src/themes/index.ts`.
+
+**Een bouwsteen bouwen:** schrijf een generator die een `Problem` teruggeeft (zie `src/curriculum/types.ts`)
+en hang die aan de bouwsteen in `blocks.ts`. Voorkennis, beheersing, herhaling en het ouderportaal werken dan
+vanzelf mee.
+
+## Privacy
+
+Er zijn geen accounts, geen tracking en geen externe verzoeken. Het lettertype (Nunito, open licentie) zit in de app.
+De pincode van het ouderportaal wordt gehasht opgeslagen. Dat is een drempel voor kinderen, geen echte beveiliging.
